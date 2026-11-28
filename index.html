@@ -117,6 +117,12 @@ legend{padding:0 4px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white
 .price .lbl{font-size:12px;color:var(--muted)}
 .price b{display:block;font-size:24px;font-weight:600;color:var(--head)}
 .links{display:flex;gap:14px;flex-wrap:wrap;margin-top:12px}
+.vers{margin-top:12px}.vers .lbl{display:block;color:var(--muted);font-size:12px;margin-bottom:4px}
+.vrow{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
+.vbtn{flex:0 0 auto;width:78px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px;background:#fff;border:1px solid #c5d5e8;border-radius:3px;font:inherit;font-size:11px;cursor:pointer}
+.vbtn.on{border-color:#3c7fb1;background:linear-gradient(180deg,#f1f7fe,#d5e8fb);box-shadow:inset 0 0 0 1px #84acdd}
+.vbtn .vimg{width:64px;height:89px;object-fit:cover;border:1px solid #b7b7b7}.vbtn small{display:block;line-height:1.2}
+.vbtn span.vimg{display:flex;align-items:center;justify-content:center;background:#eef2f7;font-size:10px;color:#4d5b6b}
 .chip{display:inline-block;padding:1px 8px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
 .chip.gain{background:var(--gain-bg)} .chip.loss{background:var(--loss-bg)} .chip.muted{background:#eef1f5}
 
@@ -363,7 +369,8 @@ legend{padding:0 4px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white
       // Reprints haben nirgends ein eigenes Bild, dann nimm das der normalen Karte
       const base = opBase(lid), pre = base.split('-')[0], ids = /_r\d+$/.test(lid) ? [base] : lid === base ? [lid] : [lid, base];
       const ls = lang === 'Japanisch' ? ['JP', 'EN'] : ['EN', 'JP'], out = [];
-      ids.forEach(id => { ls.forEach(l => out.push(LIM + 'one-piece/' + pre + '/' + id + '_' + l + '.webp')); out.push('https://optcgapi.com/media/static/Card_Images/' + id + '.jpg'); });
+      const li = S.cat.op && S.cat.op.li;
+      ids.forEach(id => { if (li && li.has(id)) out.push('img/op/' + encodeURIComponent(id) + '.webp'); ls.forEach(l => out.push(LIM + 'one-piece/' + pre + '/' + id + '_' + l + '.webp')); out.push('https://optcgapi.com/media/static/Card_Images/' + id + '.jpg'); });
       return out;
     }
     if (!s) return [];
@@ -402,6 +409,7 @@ legend{padding:0 4px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white
   }, true);
   function setOf(c) { const cat = S.cat[c.cat]; return cat ? cat.byId.get(c.setId) : null; }
   function imgsFor(c, q) {
+    if (c.photo) return [c.photo];
     if (c.manual) return [];
     if (c.cat === 'op') return cardImgs('op', null, c.localId, q, c.lang);
     return cardImgs(c.cat, setOf(c) || {sr:c.sr, id:c.setId}, c.localId, q);
@@ -413,7 +421,7 @@ legend{padding:0 4px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white
     if (!catP[k]) catP[k] = fetch('data/catalog-' + k + '.json').then(r => { if (!r.ok) throw 0; return r.json(); }).then(d => {
       const byId = new Map(), idx = new Map(), codes = new Set();
       d.sets.forEach(s => { byId.set(s.id, s); codes.add(norm(s.id)); if (s.a) codes.add(norm(s.a)); s.c.forEach(c => idx.set(k + ':' + s.id + '/' + c[0], {s, c})); });
-      S.cat[k] = {k, u:d.u, sets:d.sets, byId, idx, codes}; render(); ensureSnap(); return S.cat[k];
+      S.cat[k] = {k, u:d.u, sets:d.sets, byId, idx, codes, li:new Set(d.li || [])}; render(); ensureSnap(); return S.cat[k];
     }).catch(e => { delete catP[k]; throw e; });
     return catP[k];
   }
@@ -542,7 +550,7 @@ legend{padding:0 4px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white
   const LS = 'pkt-app-v1';
   const arrOf = kind => kind === 'card' ? S.cards : kind === 'buy' ? S.buys : S.snaps;
   function applyLocal(doc, kind) { const arr = arrOf(kind), i = arr.findIndex(x => x.id === doc.id); if (i >= 0) arr[i] = doc; else arr.push(doc); }
-  function lsSave() { try { localStorage.setItem(LS, JSON.stringify({cards:S.cards, buys:S.buys, snaps:S.snaps})); } catch {} }
+  function lsSave() { try { localStorage.setItem(LS, JSON.stringify({cards:S.cards, buys:S.buys, snaps:S.snaps})); return true; } catch { toast('Speicher auf diesem Gerät ist voll. Entferne ein paar eigene Fotos oder richte ein Konto ein.'); return false; } }
   const store = {
     async load() {
       if (!sb) { let d = null; try { d = JSON.parse(localStorage.getItem(LS) || 'null'); } catch {} S.cards = (d && d.cards) || []; S.buys = (d && d.buys) || []; S.snaps = (d && d.snaps) || []; return true; }
@@ -558,7 +566,7 @@ legend{padding:0 4px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white
     },
     async put(doc, kind) {
       applyLocal(doc, kind); render();
-      if (!sb) { lsSave(); return true; }
+      if (!sb) return lsSave();
       const data = Object.assign({}, doc); delete data.id;
       const {error} = await sb.from('items').upsert({user_id:S.user.id, id:doc.id, kind, data, updated_at:new Date().toISOString()}, {onConflict:'user_id,id'});
       if (error) { toast('Speichern hat nicht geklappt: ' + error.message); return false; }
@@ -664,7 +672,7 @@ legend{padding:0 4px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white
     const imgs = imgsFor(c, 'low'), big = imgsFor(c, 'high')[0];
     const langs = c.cat === 'op' ? OP_LANGS : Object.keys(SHORT);
     box.innerHTML = `<legend>${esc(c.name)}</legend>
-      <div class="top"><a class="cardimg" ${big ? `href="${esc(big)}" target="_blank" rel="noopener" title="Groß ansehen"` : ''}>${imgTag(imgs, '', 'Kartenbild ' + c.name, false, c.num || c.name)}</a>
+      <div class="top"><a class="cardimg" ${big && !big.startsWith('data:') ? `href="${esc(big)}" target="_blank" rel="noopener" title="Groß ansehen"` : ''}>${imgTag(imgs, '', 'Kartenbild ' + c.name, false, c.num || c.name)}</a>
       <div><p class="sub" style="margin-top:0">${esc([c.code && c.num ? c.code + ' ' + c.num : c.num, c.set].filter(Boolean).join(' · '))}</p>
       <div class="price"><span class="lbl">${c.manual ? 'Eigener Wert' : 'Aktueller Wert'}${c.variant === 'r' ? ' (Reverse Holo)' : ''}</span><b>${eur(v)}</b>${qty(c) > 1 && v != null ? `<span class="muted">× ${qty(c)} = ${eur(v * qty(c))}</span><br>` : ''}${d != null ? `<span class="chip ${signCls(d)}">${plLabel(d)}</span> <span class="muted">seit dem Hinzufügen</span>` : ''}</div></div></div>
       <dl class="kv">
@@ -673,12 +681,42 @@ legend{padding:0 4px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white
         ${!c.manual && c.cat !== 'op' && (vr != null || c.variant === 'r') ? `<dt><label for="dVar">Variante</label></dt><dd><select class="field" id="dVar"><option value="n"${c.variant !== 'r' ? ' selected' : ''}>Normal / Holo</option><option value="r"${c.variant === 'r' ? ' selected' : ''}>Reverse Holo</option></select></dd>` : ''}
         ${c.manual ? `<dt><label for="dVal">Wert / Stk.</label></dt><dd><input class="field" id="dVal" inputmode="decimal" placeholder="0,00" value="${v != null ? String(v.toFixed(2)).replace('.', ',') : ''}"></dd>` : ''}
       </dl>
-      ${c.manual ? '' : `<div class="links"><a href="${esc(cmLink(c))}" target="_blank" rel="noopener">Angebote auf Cardmarket ansehen ↗</a></div>`}`;
+      ${versHtml(c)}
+      <div class="links">${c.manual ? '' : `<a href="${esc(cmLink(c))}" target="_blank" rel="noopener">Angebote auf Cardmarket ansehen ↗</a>`}<a href="#" data-photo="set">${c.photo ? 'Eigenes Foto ändern' : 'Falsches oder kein Bild? Eigenes Foto nehmen'}</a>${c.photo ? ' · <a href="#" data-photo="del">Foto entfernen</a>' : ''}</div>`;
     const save = patch => store.put(Object.assign({}, c, patch), 'card');
     $('#dLang').addEventListener('change', e => save({lang: e.target.value}));
     const dv = $('#dVar'); if (dv) dv.addEventListener('change', e => save({variant: e.target.value}));
     const dval = $('#dVal'); let vt = null;
     if (dval) dval.addEventListener('input', () => { clearTimeout(vt); vt = setTimeout(() => { const n = num(dval.value); if (isNaN(n) || n < 0) return; const h = (c.hist || []).filter(x => x.d !== today()); h.push({d:today(), v:r2(n)}); save({hist:h}); }, 800); });
+  }
+
+  // One Piece: andere Versionen derselben Nummer (Parallel, Anniversary usw.) mit Bild zur Auswahl
+  function versHtml(c) {
+    if (c.cat !== 'op' || !S.cat.op) return '';
+    const s = S.cat.op.byId.get(c.setId); if (!s) return '';
+    const b = opBase(c.localId), vs = s.c.filter(x => opBase(x[0]) === b && !/_r\d+$/.test(x[0]));
+    if (vs.length < 2) return '';
+    return `<div class="vers"><span class="lbl">Version (klick die Karte an, die du hast)</span><div class="vrow">${vs.map(x => `<button type="button" class="vbtn${x[0] === c.localId ? ' on' : ''}" data-ver="${esc(x[0])}" aria-pressed="${x[0] === c.localId}">${imgTag(cardImgs('op', s, x[0], 'low', c.lang), 'vimg', opVariant(x[0]) || 'Normal', true, x[0])}<small>${esc(opVariant(x[0]) || 'Normal')}</small><small>${x[2] != null ? eur(x[2]) : '-'}</small></button>`).join('')}</div></div>`;
+  }
+  async function setVersion(c, lid) {
+    const s = S.cat.op && S.cat.op.byId.get(c.setId), x = s && s.c.find(y => y[0] === lid); if (!x) return;
+    const vl = opVariant(lid), key = 'op:' + s.id + '/' + lid;
+    const dup = S.cards.find(y => y.id !== c.id && y.key === key && (y.variant || 'n') === (c.variant || 'n') && y.lang === c.lang);
+    if (dup) { S.sel = dup.id; await store.put(Object.assign({}, dup, {qty: qty(dup) + qty(c)}), 'card'); await store.del(c.id, 'card'); toast('Zusammengelegt mit der vorhandenen Karte (' + (vl || 'Normal') + ').'); return; }
+    await store.put(Object.assign({}, c, {key, localId:lid, name:(x[1] || 'Karte ' + lid) + (vl ? ' (' + vl + ')' : ''), p0:x[2] ?? null}), 'card');
+    toast('Version geändert: ' + (vl || 'Normal') + '.');
+  }
+  // Eigenes Foto: wird verkleinert und mit der Karte gespeichert
+  function pickPhoto(c) {
+    const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*';
+    inp.onchange = () => { const f = inp.files && inp.files[0]; if (!f) return; const img = new Image(), url = URL.createObjectURL(f);
+      img.onload = () => { const w = Math.min(sb ? 360 : 260, img.naturalWidth), h = Math.round(img.naturalHeight * w / img.naturalWidth), cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+        cv.getContext('2d').drawImage(img, 0, 0, w, h); URL.revokeObjectURL(url);
+        let d = cv.toDataURL('image/webp', 0.8); if (!d.startsWith('data:image/webp')) d = cv.toDataURL('image/jpeg', 0.8);
+        const cur = S.cards.find(x => x.id === c.id); if (!cur) return;
+        store.put(Object.assign({}, cur, {photo:d}), 'card').then(ok => { if (ok) toast('Foto gespeichert.'); }); };
+      img.onerror = () => { URL.revokeObjectURL(url); toast('Das Bild konnte nicht gelesen werden.'); }; img.src = url; };
+    inp.click();
   }
 
   // ---------- Portfolio ----------
@@ -887,6 +925,8 @@ legend{padding:0 4px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white
     const st = e.target.closest('[data-set]'); if (st) { S.openSet = st.dataset.set; renderSets(); $('#p-sets').scrollIntoView({block:'start'}); return; }
     const pk = e.target.closest('[data-pick]'); if (pk) { S.sel = pk.dataset.pick; setTab('cards'); $('#det').scrollIntoView({block:'start', behavior:'smooth'}); return; }
     const row = e.target.closest('.crow[data-id]'); if (row) { S.sel = row.dataset.id; renderColl(); renderDet(); renderCharts(); if (window.matchMedia('(max-width: 900px)').matches) $('#det').scrollIntoView({block:'start', behavior:'smooth'}); return; }
+    const vb = e.target.closest('[data-ver]'); if (vb) { const c = S.cards.find(x => x.id === S.sel); if (c && vb.dataset.ver !== c.localId) setVersion(c, vb.dataset.ver); return; }
+    const ph = e.target.closest('[data-photo]'); if (ph) { e.preventDefault(); const c = S.cards.find(x => x.id === S.sel); if (!c) return; if (ph.dataset.photo === 'del') { const n = Object.assign({}, c); delete n.photo; store.put(n, 'card'); } else pickPhoto(c); return; }
     const q = e.target.closest('[data-qty]');
     if (q) {
       const c = S.cards.find(x => x.id === S.sel); if (!c) return;

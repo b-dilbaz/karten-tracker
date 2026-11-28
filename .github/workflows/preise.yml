@@ -24,6 +24,7 @@ jobs:
       - name: Katalog und Preise bauen
         run: python3 tools/build.py /tmp/tcgdb data --ptcg /tmp/ptcg --op /tmp/punk
       - name: Fehlende Bilder ins Repo holen
+        continue-on-error: true
         run: |
           pip install -q pillow
           python3 tools/images.py data img --op /tmp/punk

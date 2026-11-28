@@ -2,27 +2,32 @@ name: Bilder testen
 on:
   push:
     branches: [bilder-bulletproof]
-    paths: [tools/**, .github/workflows/bildtest.yml]
-permissions:
-  contents: write
+    paths: [.github/workflows/bildtest.yml]
 jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
       - run: |
-          git clone -q --depth 1 https://github.com/tcgdex/cards-database /tmp/tcgdb
-          git clone -q --depth 1 https://github.com/PokemonTCG/pokemon-tcg-data /tmp/ptcg
-          git clone -q --depth 1 https://github.com/buhbbl/punk-records /tmp/punk
-          python3 tools/build.py /tmp/tcgdb data --ptcg /tmp/ptcg --op /tmp/punk
+          mkdir cmp && cd cmp
+          for id in OP05-119_p1 OP05-119_p2 OP05-119_p3 OP01-120_p1 OP01-120_p2 OP02-013_p1 ST01-012_p1 OP07-109_p1; do
+            pre=${id%%-*}
+            curl -s -o "lim_$id.webp" "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/one-piece/$pre/${id}_EN.webp"
+            curl -s -A "Mozilla/5.0" -o "ban_$id.png" "https://www.onepiece-cardgame.com/images/cardlist/card/$id.png"
+          done
           pip install -q pillow
-          python3 tools/images.py data img --op /tmp/punk
-          du -sh img/op; ls img/op | wc -l
-          git config user.name "preis-update"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data img
-          git diff --cached --quiet || git commit -qm "Bilder und Katalog (Test)"
-          git push
+          python3 - <<'PY'
+          from PIL import Image
+          import glob,os
+          ids=sorted({f[4:].rsplit('.',1)[0] for f in glob.glob('lim_*')})
+          W=160;H=224
+          sheet=Image.new('RGB',(W*2+10,(H+4)*len(ids)),'white')
+          for i,id in enumerate(ids):
+              for j,pfx in enumerate(['lim_'+id+'.webp','ban_'+id+'.png']):
+                  try: im=Image.open(pfx).convert('RGB').resize((W,H)); sheet.paste(im,(j*(W+10),i*(H+4)))
+                  except Exception as e: print(pfx,e)
+          sheet.save('sheet.png'); print(ids)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cmp
+          path: cmp/sheet.png

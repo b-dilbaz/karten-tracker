@@ -49,9 +49,13 @@ def download(urls, dest):
                 im = Image.open(io.BytesIO(r.read())).convert("RGB")
         except Exception:  # noqa: BLE001
             continue
-        if im.width > WIDTH:
-            im = im.resize((WIDTH, round(im.height * WIDTH / im.width)), Image.LANCZOS)
-        im.save(dest, "WEBP", quality=82, method=6)
+        try:
+            if im.width > WIDTH:
+                im = im.resize((WIDTH, round(im.height * WIDTH / im.width)), Image.LANCZOS)
+            im.save(dest + ".tmp", "WEBP", quality=82, method=6)
+            os.replace(dest + ".tmp", dest)
+        except Exception:  # noqa: BLE001
+            continue
         return True
     return False
 
