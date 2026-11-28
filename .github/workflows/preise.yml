@@ -2,7 +2,7 @@ name: Preise aktualisieren
 
 on:
   schedule:
-    - cron: '47 4 * * 1'
+    - cron: '17 5 * * *'
   workflow_dispatch:
 
 permissions:
@@ -16,10 +16,13 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Kartendatenbank holen
-        run: git clone --depth 1 https://github.com/tcgdex/cards-database /tmp/tcgdb
+      - name: Kartendaten holen
+        run: |
+          git clone --depth 1 https://github.com/tcgdex/cards-database /tmp/tcgdb
+          git clone --depth 1 https://github.com/PokemonTCG/pokemon-tcg-data /tmp/ptcg
+          git clone --depth 1 https://github.com/buhbbl/punk-records /tmp/punk
       - name: Katalog und Preise bauen
-        run: python3 tools/build.py /tmp/tcgdb data
+        run: python3 tools/build.py /tmp/tcgdb data --ptcg /tmp/ptcg --op /tmp/punk
       - name: Speichern
         run: |
           git config user.name "preis-update"
@@ -27,3 +30,9 @@ jobs:
           git add data
           git diff --cached --quiet || git commit -m "Preise $(date +%F)"
           git push
+      - name: Supabase wach halten
+        # Kostenlose Supabase-Projekte schlafen nach ein paar Tagen ohne Zugriff ein. Ein kurzer Aufruf pro Tag verhindert das.
+        run: |
+          URL=$(grep -o "https://[a-z0-9]*\.supabase\.co" config.js | head -1)
+          KEY=$(grep -o "eyJ[A-Za-z0-9._-]*" config.js | head -1)
+          curl -s -o /dev/null -w "Supabase: %{http_code}\n" "$URL/rest/v1/items?select=id&limit=1" -H "apikey: $KEY" -H "Authorization: Bearer $KEY" || true
