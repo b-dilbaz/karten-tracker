@@ -125,6 +125,49 @@ def base_cardmarket_id(ct):
     return first
 
 
+SPECIES_URL = "https://raw.githubusercontent.com/PokeAPI/pokeapi/master/data/v2/csv/pokemon_species_names.csv"
+
+
+def load_species():
+    """Pokémon-Namen Japanisch/Englisch -> Deutsch (PokeAPI), damit man japanische Karten mit deutschem Namen findet."""
+    try:
+        src = os.environ.get("KT_SPECIES")
+        if src:
+            text = open(src, encoding="utf-8").read()
+        else:
+            with urllib.request.urlopen(urllib.request.Request(SPECIES_URL, headers={"User-Agent": "karten-tracker"}), timeout=60) as r:
+                text = r.read().decode("utf-8")
+    except Exception as e:  # noqa: BLE001
+        print("Hinweis: Pokémon-Namensliste nicht geladen:", e)
+        return None
+    by_id = {}
+    for line in text.splitlines()[1:]:
+        parts = line.split(",")
+        if len(parts) >= 3 and parts[1] in ("1", "6", "9", "11"):
+            by_id.setdefault(parts[0], {})[parts[1]] = parts[2]
+    ja, en = {}, {}
+    for d in by_id.values():
+        de = d.get("6")
+        if not de:
+            continue
+        for k in ("1", "11"):
+            if d.get(k):
+                ja[d[k]] = de
+        if d.get("9") and d["9"] != de:
+            en[d["9"]] = de
+    rx_ja = re.compile("|".join(re.escape(k) for k in sorted(ja, key=len, reverse=True)))
+    rx_en = re.compile(r"\b(" + "|".join(re.escape(k) for k in sorted(en, key=len, reverse=True)) + r")\b")
+
+    def tr(name):
+        out = rx_ja.sub(lambda m: ja[m.group(0)] + " ", name)
+        if out != name:
+            out = out.replace("メガ", "Mega-")
+            out = re.sub(r"(?<=[A-Za-z])(ex|EX|GX|VMAX|VSTAR)$", r" \1", out.strip())
+        out = rx_en.sub(lambda m: en[m.group(0)], out)
+        return re.sub(r"\s+", " ", out).strip()
+    return tr
+
+
 def load_ptcg(root):
     """Set-Liste von pokemon-tcg-data mit Bild-Vorlage pro Set."""
     if not root:
@@ -160,7 +203,7 @@ def match_ptcg(ptcg, code, en_name, date, official):
     return cands[0]["tpl"] if len(cands) == 1 else None
 
 
-def build_pokemon(root, name_order, set_name_order, prices, ptcg):
+def build_pokemon(root, name_order, set_name_order, prices, ptcg, tr=None):
     sets = []
     for serie_file in sorted(glob.glob(os.path.join(root, "*.ts"))):
         serie_dir = serie_file[:-3]
@@ -186,6 +229,8 @@ def build_pokemon(root, name_order, set_name_order, prices, ptcg):
                 ct = open(cf, encoding="utf-8").read()
                 lid = os.path.basename(cf)[:-3]
                 nm = pick(strings(block(ct, "name")), name_order)
+                if tr:
+                    nm = tr(nm)
                 cid = base_cardmarket_id(ct)
                 v = vr = None
                 if cid in prices:
@@ -312,7 +357,7 @@ def main():
     ptcg = load_ptcg(opt.get("--ptcg"))
     cats = {
         "intl": build_pokemon(os.path.join(repo, "data"), ["de", "en", "fr", "es", "it"], ["de", "en", "fr"], prices, ptcg),
-        "asia": build_pokemon(os.path.join(repo, "data-asia"), ["en", "id", "ja", "zh-tw", "ko", "zh-cn"], ["en", "id", "ja", "zh-tw", "ko"], prices, []),
+        "asia": build_pokemon(os.path.join(repo, "data-asia"), ["en", "id", "ja", "zh-tw", "ko", "zh-cn"], ["en", "id", "ja", "zh-tw", "ko"], prices, [], load_species()),
     }
     if opt.get("--op"):
         op_prices, op_date = load_prices(18)
