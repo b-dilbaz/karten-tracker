@@ -23,11 +23,15 @@ jobs:
           git clone --depth 1 https://github.com/buhbbl/punk-records /tmp/punk
       - name: Katalog und Preise bauen
         run: python3 tools/build.py /tmp/tcgdb data --ptcg /tmp/ptcg --op /tmp/punk
+      - name: Fehlende Bilder ins Repo holen
+        run: |
+          pip install -q pillow
+          python3 tools/images.py data img --op /tmp/punk
       - name: Speichern
         run: |
           git config user.name "preis-update"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data
+          git add data img
           git diff --cached --quiet || git commit -m "Preise $(date +%F)"
           git push
       - name: Supabase wach halten
