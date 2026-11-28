@@ -3,221 +3,238 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Pokémon Karten-Tracker</title>
-<meta name="theme-color" content="#000080">
+<title>Karten-Tracker</title>
+<meta name="theme-color" content="#c9def5">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Karten">
 <style>
-/* Win98-Look ohne Fensterrahmen. Reiter Sammlung | Sets | Käufe | Konto. Diagramme im XP-Stil. */
+/* Windows-7-Look. Reiter Sammlung | Portfolio | Sets | Konto. Diagramme im XP-Stil. */
 :root{
-  --face:#c0c0c0; --hi:#ffffff; --light:#dfdfdf; --shadow:#808080; --dark:#0a0a0a;
-  --ink:#000000; --paper:#ffffff; --muted:#4a4a4a; --line:#e3e3e3;
-  --title:#000080; --title2:#1084d0; --select:#000080; --select-ink:#ffffff;
-  --gain:#006400; --loss:#b00000; --tip:#ffffe1; --own:#e8f0ff;
+  --page:#dce6f2; --paper:#ffffff; --ink:#1e1e1e; --muted:#4d5b6b; --head:#1e395b;
+  --frame:#898c95; --group:#d5dfe5; --line:#e8edf3; --field:#abadb3; --focus:#3d7bad;
+  --sel-a:#f1f7fe; --sel-b:#d5e8fb; --sel-line:#84acdd; --hov-a:#f8fbfe; --hov-b:#e8f2fd; --hov-line:#b8d6fb;
+  --gain:#1e7b34; --gain-bg:#e6f4ea; --loss:#b3261e; --loss-bg:#fbe9e7;
   --xp-blue:#245edb; --xp-fill:rgba(36,94,219,.22); --xp-grid:#e6e6e6; --xp-text:#555555;
-  --ui: Tahoma, "Segoe UI", Verdana, Geneva, sans-serif;
-  --mono: "Lucida Console", "Courier New", monospace;
+  --ui: "Segoe UI", Tahoma, Verdana, sans-serif;
   color-scheme: light;
 }
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--face);color:var(--ink);font:12px/1.4 var(--ui);padding-bottom:env(safe-area-inset-bottom,0px)}
+body{margin:0;background:var(--page);color:var(--ink);font:13px/1.45 var(--ui);padding-bottom:env(safe-area-inset-bottom,0px)}
 button,input,select{font:inherit;color:var(--ink)}
 img{max-width:100%}
 [hidden]{display:none!important}
-.wrap{max-width:1200px;margin-inline:auto;padding-inline:16px;padding-block:0 24px}
+.wrap{max-width:1240px;margin-inline:auto;padding:12px 16px 28px}
+a{color:#0066cc} a:hover{color:#3399ff}
 
-.appbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:calc(6px + env(safe-area-inset-top,0px)) 16px 6px;color:#fff;background:linear-gradient(90deg,var(--title),var(--title2))}
-.appbar h1{font-size:14px;margin:0;flex:1;min-width:0}
-.appbar .meta{font-size:11px;opacity:.9}
+.glass{background:linear-gradient(180deg,#e3effb 0%,#cfe2f7 48%,#b9d4f1 52%,#c9def5 100%)}
+.appbar{border-bottom:1px solid #8daed3}
+.appbar .in{max-width:1240px;margin-inline:auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:calc(8px + env(safe-area-inset-top,0px)) 16px 8px;color:var(--head)}
+.appbar img{border-radius:4px}
+.appbar h1{font-size:16px;font-weight:600;margin:0;flex:1;min-width:0}
+.appbar .meta{font-size:12px}
 
-.sunken{box-shadow:inset -1px -1px var(--hi),inset 1px 1px var(--shadow),inset -2px -2px var(--light),inset 2px 2px var(--dark)}
-.btn{background:var(--face);border:0;min-height:23px;padding:3px 10px;cursor:pointer;white-space:nowrap;
-  box-shadow:inset -1px -1px var(--dark),inset 1px 1px var(--hi),inset -2px -2px var(--shadow),inset 2px 2px var(--light)}
-.btn:active:not(:disabled){box-shadow:inset -1px -1px var(--hi),inset 1px 1px var(--dark),inset -2px -2px var(--light),inset 2px 2px var(--shadow);padding-top:4px;padding-bottom:2px}
-.btn:disabled{color:var(--shadow);text-shadow:1px 1px var(--hi);cursor:default}
-.btn.add{font-weight:bold}
-.btn.sq{min-width:26px;padding:3px 0}
-.btn:focus-visible,.tabs button:focus-visible,.tile:focus-visible,.crow:focus-visible,.brow:focus-visible{outline:1px dotted var(--ink);outline-offset:-4px}
-.field{border:0;background:var(--paper);padding:3px 5px;min-height:23px;min-width:0;
-  box-shadow:inset -1px -1px var(--hi),inset 1px 1px var(--shadow),inset -2px -2px var(--light),inset 2px 2px var(--dark)}
-.field:focus{outline:none}
+.btn{min-height:28px;padding:3px 12px;cursor:pointer;white-space:nowrap;border:1px solid #707070;border-radius:3px;
+  background:linear-gradient(180deg,#f6f6f6 0%,#ebebeb 48%,#dddddd 52%,#d1d1d1 100%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.7)}
+.btn:hover:not(:disabled){border-color:#3c7fb1;background:linear-gradient(180deg,#eaf6fd 0%,#d9f0fc 48%,#bee6fd 52%,#a7d9f5 100%)}
+.btn:active:not(:disabled){border-color:#2c628b;background:linear-gradient(180deg,#e5f4fc 0%,#c4e5f6 48%,#98d1ef 52%,#68b3db 100%)}
+.btn:disabled{color:#838383;border-color:#adb2b5;background:#f4f4f4;cursor:default}
+.btn.add{font-weight:600;border-color:#3c7fb1;background:linear-gradient(180deg,#eaf6fd 0%,#d9f0fc 48%,#bee6fd 52%,#a7d9f5 100%)}
+.btn.sq{min-width:30px;padding:3px 0}
+.btn:focus-visible,.tabs button:focus-visible,.tile:focus-visible,.crow:focus-visible,.ptile:focus-visible{outline:1px dotted var(--ink);outline-offset:-4px}
+.field{border:1px solid var(--field);border-radius:2px;background:var(--paper);padding:3px 6px;min-height:28px;min-width:0}
+.field:hover{border-color:#7eb4ea} .field:focus{outline:none;border-color:var(--focus)}
 .gain{color:var(--gain)} .loss{color:var(--loss)} .muted{color:var(--muted)}
-a{color:#0000ee}
-fieldset{border:1px solid var(--shadow);box-shadow:1px 1px 0 var(--hi),inset 1px 1px 0 var(--hi);margin:0;padding:10px;min-width:0}
-legend{padding:0 3px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+fieldset{border:1px solid var(--group);border-radius:4px;margin:0;padding:8px 12px 12px;min-width:0}
+legend{padding:0 4px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--head);font-weight:600}
 
-.tabs{display:flex;padding:10px 4px 0;overflow-x:auto}
-.tabs button{background:var(--face);border:0;padding:4px 16px;cursor:pointer;position:relative;top:2px;white-space:nowrap;
-  box-shadow:inset 1px 1px var(--hi),inset -1px 0 var(--dark),inset -2px 0 var(--shadow);border-radius:3px 3px 0 0}
-.tabs button[aria-selected="true"]{top:0;padding:5px 18px 7px;margin:0 -2px;z-index:2;font-weight:bold}
-.panel{padding:10px;box-shadow:inset -1px -1px var(--dark),inset 1px 1px var(--hi),inset -2px -2px var(--shadow),inset 2px 2px var(--light);display:grid;gap:10px}
+.tabs{display:flex;gap:2px;padding:0 4px;overflow-x:auto;position:relative;z-index:1}
+.tabs button{border:1px solid var(--frame);border-bottom:0;border-radius:3px 3px 0 0;padding:0 18px;height:28px;margin-top:4px;cursor:pointer;white-space:nowrap;
+  background:linear-gradient(180deg,#f3f3f3,#e2e2e2)}
+.tabs button:hover{background:linear-gradient(180deg,#eaf6fd,#d9f0fc)}
+.tabs button[aria-selected="true"]{background:var(--paper);height:33px;margin-top:0;margin-bottom:-1px;font-weight:600}
+.panel{background:var(--paper);border:1px solid var(--frame);padding:14px;display:grid;gap:14px}
 
-.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
-.stat{background:var(--paper);padding:6px 10px;box-shadow:inset 1px 1px var(--shadow),inset -1px -1px var(--hi)}
-.stat span{display:block;color:var(--muted);font-size:11px}
-.stat b{font-size:16px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.stats{display:flex;flex-wrap:wrap;gap:10px}
+.stat{flex:1 1 170px;border:1px solid var(--group);border-radius:4px;padding:8px 14px}
+.stat span{display:block;color:var(--muted);font-size:12px}
+.stat b{font-size:17px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.stat small{color:var(--muted);font-size:12px}
+.stat.big{flex:2 1 300px;border-color:#c5d5e8;background:linear-gradient(180deg,#ffffff,#eef4fb)}
+.stat.big b{font-size:30px;font-weight:600;color:var(--head);line-height:1.2}
+.stat.big .chg{margin-left:10px;font-weight:600;white-space:nowrap}
 
 .searchbar{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
-.searchbar #q{flex:1;min-width:180px;font-size:13px;min-height:27px}
+.searchbar #q{flex:1;min-width:180px;font-size:14px;min-height:30px}
 .hint{color:var(--muted);margin:0}
 
-.rows{background:var(--paper);padding:2px;overflow:auto}
-.rows.res{max-height:340px;margin-top:8px}
-.row{display:grid;grid-template-columns:36px 104px minmax(0,1fr) 84px auto;gap:4px 10px;align-items:center;padding:5px 6px;border-bottom:1px dotted var(--light);font-variant-numeric:tabular-nums}
-.row:last-child{border-bottom:0}
-.th{width:36px;height:50px;background:var(--light);display:block;object-fit:cover}
-.row .no{font:11px var(--mono);white-space:nowrap}
+.rows{background:var(--paper);border:1px solid var(--group);border-radius:3px;padding:3px;overflow:auto}
+.rows.res{max-height:380px;margin-top:8px}
+.row{display:grid;grid-template-columns:44px 110px minmax(0,1fr) 90px auto;gap:4px 12px;align-items:center;padding:4px 8px;border:1px solid transparent;border-radius:3px;font-variant-numeric:tabular-nums}
+.row:hover{background:linear-gradient(180deg,var(--hov-a),var(--hov-b));border-color:var(--hov-line)}
+.th{width:40px;height:56px;background:#eef1f5;border:1px solid #c8ccd2;display:flex;align-items:center;justify-content:center;object-fit:cover;font-size:8px;line-height:1.1;color:var(--muted);text-align:center;overflow:hidden;word-break:break-all}
+.row .no{font-size:12px;white-space:nowrap;color:var(--muted)}
 .row .nm{min-width:0}
 .row .nm b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.row .nm small{display:block;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px}
+.row .nm small{display:block;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px}
 .row .pr{text-align:right;white-space:nowrap}
-.row .pr small{display:block;color:var(--muted);font-size:10px}
+.row .pr b{font-size:14px}
+.row .pr small{display:block;color:var(--muted);font-size:11px}
 .row .act{display:flex;gap:4px;justify-content:flex-end;align-items:center}
-.row.own{background:var(--own)}
-.have{font-size:11px;color:var(--gain);white-space:nowrap}
+.row.own{background:#f2f8ee}
+.have{font-size:12px;color:var(--gain);white-space:nowrap}
 .rows p{margin:0;padding:10px 8px}
 
-.mainrow{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:10px;align-items:start}
-.listhead{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
+.mainrow{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:14px;align-items:start}
+.listhead{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
 .listhead .field{flex:1;min-width:140px}
-.coll{max-height:430px}
-.crow{display:grid;grid-template-columns:minmax(0,1fr) 40px 86px 90px 84px;gap:4px 10px;align-items:center;padding:5px 6px;border-bottom:1px dotted var(--light);cursor:pointer;font-variant-numeric:tabular-nums}
-.crow.h{cursor:default;background:var(--face);font-weight:bold;position:sticky;top:0;z-index:1;box-shadow:inset -1px -1px var(--shadow),inset 1px 1px var(--hi);border:0}
+.coll{max-height:520px}
+.crow{display:grid;grid-template-columns:44px minmax(0,1fr) 40px 86px 90px 84px;gap:4px 10px;align-items:center;padding:4px 8px;border:1px solid transparent;border-radius:3px;cursor:pointer;font-variant-numeric:tabular-nums}
+.crow:hover{background:linear-gradient(180deg,var(--hov-a),var(--hov-b));border-color:var(--hov-line)}
+.crow.h{cursor:default;color:var(--muted);font-size:12px;position:sticky;top:0;z-index:1;background:var(--paper);border:0;border-bottom:1px solid var(--line);border-radius:0}
 .crow>span{text-align:right;white-space:nowrap}
-.crow>span:first-child{text-align:left;min-width:0}
+.crow>span:nth-child(2){text-align:left;min-width:0}
 .crow b,.crow small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.crow small{color:var(--muted);font-size:11px;font-weight:normal}
-.crow[aria-selected="true"]{background:var(--select);color:var(--select-ink)}
-.crow[aria-selected="true"] small,.crow[aria-selected="true"] .gain,.crow[aria-selected="true"] .loss,.crow[aria-selected="true"] .muted{color:var(--select-ink)}
+.crow small{color:var(--muted);font-size:12px;font-weight:normal}
+.crow[aria-selected="true"]{background:linear-gradient(180deg,var(--sel-a),var(--sel-b));border-color:var(--sel-line)}
 
-.det .top{display:flex;gap:12px;align-items:flex-start}
+.det .top{display:flex;gap:14px;align-items:flex-start}
 .det .top>div{min-width:0}
-.cardimg{width:110px;flex:none;display:block;background:var(--paper);padding:3px}
-.cardimg img{display:block;width:100%;height:auto}
-.det .name{font-size:15px;font-weight:bold;margin:0;text-wrap:balance}
+.cardimg{width:130px;flex:none;display:block}
+.cardimg img,.cardimg .th{display:block;width:100%;height:auto;border:1px solid #b7b7b7;box-shadow:2px 2px 6px rgba(0,0,0,.18)}
+.cardimg .th{aspect-ratio:63/88;font-size:12px}
+.det .name{font-size:16px;font-weight:600;margin:0;color:var(--head);text-wrap:balance}
 .det .sub{color:var(--muted);margin:2px 0 8px}
-.kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:7px 12px;align-items:center;margin:10px 0 0;font-variant-numeric:tabular-nums}
+.kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 12px;align-items:center;margin:12px 0 0;font-variant-numeric:tabular-nums}
 .kv dt{color:var(--muted)} .kv dd{margin:0}
 .kv .field{width:100%}
 .step{display:inline-flex;align-items:center;gap:6px}
 .step b{min-width:22px;text-align:center}
-.price{padding:8px 10px;background:var(--paper);box-shadow:inset 1px 1px var(--shadow),inset -1px -1px var(--hi);font-variant-numeric:tabular-nums}
-.price b{font-size:18px}
-.links{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px}
+.price{font-variant-numeric:tabular-nums}
+.price .lbl{font-size:12px;color:var(--muted)}
+.price b{display:block;font-size:24px;font-weight:600;color:var(--head)}
+.links{display:flex;gap:14px;flex-wrap:wrap;margin-top:12px}
+.chip{display:inline-block;padding:1px 8px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+.chip.gain{background:var(--gain-bg)} .chip.loss{background:var(--loss-bg)} .chip.muted{background:#eef1f5}
 
-.charts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
-.chart{background:#fff;height:210px;padding:2px}
+.charts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.chart{background:#fff;height:210px;border:1px solid var(--group);padding:2px}
 .chart canvas{display:block}
 .cap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 10px;margin-top:6px;color:var(--muted);font-variant-numeric:tabular-nums}
 
-.bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
 .bar label{display:inline-flex;align-items:center;gap:6px}
 .bar .grow{flex:1;min-width:160px}
 .bar .grow .field{width:100%}
-.setsbox{background:var(--paper);padding:10px;max-height:640px;overflow:auto}
-.series{margin:0 0 14px}
-.series h3{font-size:12px;margin:0 0 6px;padding:2px 6px;background:var(--face);box-shadow:inset -1px -1px var(--shadow),inset 1px 1px var(--hi);display:flex;justify-content:space-between;gap:10px}
+.setsbox{background:var(--paper);border:1px solid var(--group);border-radius:3px;padding:10px;max-height:680px;overflow:auto}
+.series{margin:0 0 16px}
+.series h3{font-size:13px;margin:0 0 8px;padding:3px 8px;color:var(--head);border-bottom:1px solid var(--group);display:flex;justify-content:space-between;gap:10px}
 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px}
-.tile{background:var(--face);border:0;text-align:left;padding:8px 9px;cursor:pointer;display:grid;gap:6px;min-width:0;
-  box-shadow:inset -1px -1px var(--dark),inset 1px 1px var(--hi),inset -2px -2px var(--shadow),inset 2px 2px var(--light)}
-.tile:active{box-shadow:inset 1px 1px var(--dark),inset -1px -1px var(--hi),inset 2px 2px var(--shadow),inset -2px -2px var(--light)}
-.tile.has{background:var(--own)}
-.tile .logo{height:44px;display:flex;align-items:center;justify-content:center;background:var(--paper);box-shadow:inset 1px 1px var(--shadow),inset -1px -1px var(--hi);padding:3px}
+.tile{border:1px solid var(--group);border-radius:4px;background:linear-gradient(180deg,#ffffff,#f3f6fa);text-align:left;padding:8px 10px;cursor:pointer;display:grid;gap:6px;min-width:0}
+.tile:hover{border-color:var(--hov-line);background:linear-gradient(180deg,var(--hov-a),var(--hov-b))}
+.tile.has{border-color:#a9cf9f;background:linear-gradient(180deg,#ffffff,#eef7ea)}
+.tile .logo{height:44px;display:flex;align-items:center;justify-content:center;padding:3px}
 .tile .logo img{max-height:38px;max-width:100%;object-fit:contain}
 .tile .top{display:flex;justify-content:space-between;gap:6px;align-items:center}
-.code{font:bold 12px/1 var(--mono);background:var(--paper);padding:4px 6px;box-shadow:inset 1px 1px var(--shadow),inset -1px -1px var(--hi);white-space:nowrap}
-.tile .t{font-weight:bold;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.prog{height:14px;background:var(--paper);padding:2px;box-shadow:inset 1px 1px var(--shadow),inset -1px -1px var(--hi)}
-.prog i{display:block;height:100%;background:repeating-linear-gradient(90deg,var(--select) 0 7px,transparent 7px 9px)}
-.prog-l{display:flex;justify-content:space-between;color:var(--muted);font-variant-numeric:tabular-nums}
-.sethead{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-bottom:8px}
-.sethead h2{font-size:15px;margin:0}
+.code{font-weight:600;font-size:12px;background:#eef3f9;border:1px solid #c5d5e8;border-radius:3px;padding:2px 6px;white-space:nowrap}
+.tile .t{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.prog{height:12px;background:#e6e6e6;border:1px solid #bcbcbc;border-radius:2px;overflow:hidden}
+.prog i{display:block;height:100%;background:linear-gradient(180deg,#a8e3a0,#3cb043 50%,#1f9a2b)}
+.prog-l{display:flex;justify-content:space-between;color:var(--muted);font-variant-numeric:tabular-nums;font-size:12px}
+.sethead{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-bottom:10px}
+.sethead h2{font-size:16px;margin:0;color:var(--head)}
 .sethead .prog{width:180px}
 .sethead img{max-height:40px}
 
-.buyform{display:grid;grid-template-columns:minmax(0,2fr) 140px 110px auto auto;gap:6px;align-items:end}
-.buyform label{display:grid;gap:3px}
-.brow{display:grid;grid-template-columns:90px minmax(0,1fr) 100px;gap:10px;padding:6px;border-bottom:1px dotted var(--light);cursor:pointer;font-variant-numeric:tabular-nums}
-.brow>span:last-child{text-align:right}
-.brow[aria-selected="true"]{background:var(--select);color:var(--select-ink)}
-.err{color:var(--loss);margin:0;min-height:1em}
+.porthead{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.ptiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
+.ptile{position:relative;border:1px solid var(--group);border-radius:4px;background:linear-gradient(180deg,#ffffff,#f3f6fa);padding:8px;display:grid;gap:6px;cursor:pointer;text-align:left;min-width:0}
+.ptile:hover{border-color:var(--hov-line);background:linear-gradient(180deg,var(--hov-a),var(--hov-b))}
+.ptile .im img,.ptile .im .th{display:block;width:100%;height:auto;aspect-ratio:63/88;object-fit:cover;border:1px solid #c8ccd2;font-size:12px}
+.ptile .rk{position:absolute;top:4px;left:4px;min-width:26px;height:22px;padding:0 6px;border-radius:3px;background:linear-gradient(180deg,#5aa0e6,#1f5faf);border:1px solid #1b4f8f;color:#fff;font-weight:600;font-size:12px;display:flex;align-items:center;justify-content:center}
+.ptile b,.ptile small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ptile small{color:var(--muted);font-size:12px}
+.ptile .v{font-size:16px;font-weight:600;color:var(--head);font-variant-numeric:tabular-nums}
 
-.acc{display:grid;gap:10px;max-width:520px}
+.err{color:var(--loss);margin:0;min-height:1em}
+.acc{display:grid;gap:12px;max-width:560px}
 .acc label{display:grid;gap:3px}
 .acc .btns{display:flex;gap:6px;flex-wrap:wrap}
-.login{max-width:420px;margin:24px auto;background:var(--face);padding:3px;box-shadow:inset -1px -1px var(--dark),inset 1px 1px var(--light),inset -2px -2px var(--shadow),inset 2px 2px var(--hi)}
-.login .tb,.dlg .tb{height:20px;display:flex;align-items:center;padding:0 4px;color:#fff;font-weight:bold;background:linear-gradient(90deg,var(--title),var(--title2))}
-.login form{padding:14px;display:grid;gap:10px}
+.login{max-width:420px;margin:28px auto;background:var(--paper);border:1px solid var(--frame);border-radius:6px;overflow:hidden;box-shadow:0 4px 16px rgba(30,57,91,.25)}
+.login .tb,.dlg .tb{height:30px;display:flex;align-items:center;padding:0 10px;color:var(--head);font-weight:600;border-bottom:1px solid #8daed3}
+.login form{padding:16px;display:grid;gap:10px}
 .login label{display:grid;gap:3px}
 .login .btns{display:flex;gap:6px;flex-wrap:wrap}
 
-.layer{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:16px;background:rgba(0,0,0,.12)}
-.dlg{width:min(420px,100%);background:var(--face);padding:3px;box-shadow:inset -1px -1px var(--dark),inset 1px 1px var(--light),inset -2px -2px var(--shadow),inset 2px 2px var(--hi)}
-.dlg .body{padding:12px;display:grid;gap:8px}
+.layer{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:16px;background:rgba(30,57,91,.15)}
+.dlg{width:min(420px,100%);background:var(--paper);border:1px solid var(--frame);border-radius:6px;overflow:hidden;box-shadow:0 6px 24px rgba(30,57,91,.3)}
+.dlg .body{padding:14px;display:grid;gap:8px}
 .dlg .body label{display:grid;gap:3px}
-.dlg .btns{display:flex;justify-content:flex-end;gap:6px;padding:0 12px 12px}
-.toast{position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:70;max-width:min(340px,calc(100% - 24px));background:var(--tip);padding:7px 10px;box-shadow:inset 0 0 0 1px var(--dark),2px 2px 0 rgba(0,0,0,.25)}
+.dlg .btns{display:flex;justify-content:flex-end;gap:6px;padding:0 14px 14px}
+.toast{position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:70;max-width:min(340px,calc(100% - 24px));background:linear-gradient(180deg,#ffffff,#e4e5f0);border:1px solid #767676;border-radius:3px;padding:7px 10px;box-shadow:2px 2px 6px rgba(0,0,0,.2)}
 
 @media (max-width:900px){
   .mainrow{grid-template-columns:minmax(0,1fr)}
   .charts{grid-template-columns:minmax(0,1fr)}
 }
 @media (max-width:640px){
+  .wrap{padding:10px 8px 24px}
   .appbar h1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .appbar .meta{flex-basis:100%;order:3}
-  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .row{grid-template-columns:36px minmax(0,1fr) auto;grid-template-areas:"th nm pr" "th no act"}
-  .row .th{grid-area:th} .row .nm{grid-area:nm} .row .pr{grid-area:pr} .row .no{grid-area:no;color:var(--muted)} .row .act{grid-area:act}
-  .crow{grid-template-columns:minmax(0,1fr) auto}
-  .crow>span:nth-child(2),.crow>span:nth-child(3){display:none}
+  .appbar .meta{flex-basis:100%;order:3;font-size:11px}
+  .stat.big b{font-size:26px}
+  .stat.big .chg{display:block;margin-left:0}
+  .row{grid-template-columns:44px minmax(0,1fr) auto;grid-template-areas:"th nm pr" "th no act"}
+  .row .th{grid-area:th} .row .nm{grid-area:nm} .row .pr{grid-area:pr} .row .no{grid-area:no} .row .act{grid-area:act}
+  .crow{grid-template-columns:44px minmax(0,1fr) auto auto}
+  .crow>span:nth-child(3),.crow>span:nth-child(4){display:none}
   .crow.h{display:none}
-  .buyform{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
-  .buyform label:first-child{grid-column:1/-1}
   .coll,.setsbox{max-height:none}
   .chart{height:180px}
-  .panel{padding:8px 6px}
-  .cardimg{width:90px}
+  .panel{padding:10px 8px}
+  .cardimg{width:110px}
+  .ptiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .tabs button{padding:0 12px}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
-<header class="appbar">
-  <img src="icons/icon-192.png" width="18" height="18" alt="">
-  <h1>Pokémon Karten-Tracker</h1>
-  <button class="btn" type="button" id="installBtn" hidden>App installieren</button>
-  <span class="meta" id="meta">Lade...</span>
+<header class="appbar glass">
+  <div class="in">
+    <img src="icons/icon-192.png" width="20" height="20" alt="">
+    <h1>Karten-Tracker</h1>
+    <button class="btn" type="button" id="installBtn" hidden>App installieren</button>
+    <span class="meta" id="meta">Lade...</span>
+  </div>
 </header>
 
 <section class="login" id="login" hidden>
-  <div class="tb">Anmelden</div>
+  <div class="tb glass">Anmelden</div>
   <form id="loginForm" novalidate>
     <p class="hint">Melde dich mit deinem Konto an. Dann ist deine Sammlung auf PC und Handy dieselbe.</p>
     <label>E-Mail <input class="field" id="lEmail" type="email" autocomplete="email" required></label>
     <label>Passwort <input class="field" id="lPass" type="password" autocomplete="current-password" minlength="6" required></label>
     <p class="err" id="lErr"></p>
-    <div class="btns"><button class="btn" type="submit">Anmelden</button><button class="btn" type="button" id="signupBtn">Neues Konto anlegen</button></div>
+    <div class="btns"><button class="btn add" type="submit">Anmelden</button><button class="btn" type="button" id="signupBtn">Neues Konto anlegen</button></div>
   </form>
 </section>
 
 <div class="wrap" id="app" hidden>
   <div class="tabs" role="tablist" aria-label="Bereiche">
     <button role="tab" id="t-cards" aria-selected="true" data-tab="cards">Sammlung</button>
+    <button role="tab" id="t-port" aria-selected="false" data-tab="port" tabindex="-1">Portfolio</button>
     <button role="tab" id="t-sets" aria-selected="false" data-tab="sets" tabindex="-1">Sets</button>
-    <button role="tab" id="t-buys" aria-selected="false" data-tab="buys" tabindex="-1">Käufe</button>
     <button role="tab" id="t-acc" aria-selected="false" data-tab="acc" tabindex="-1">Konto</button>
   </div>
 
   <section class="panel" id="p-cards" role="tabpanel" aria-labelledby="t-cards">
     <div class="stats">
-      <div class="stat"><span>Karten</span><b id="stN">0</b></div>
-      <div class="stat"><span>Wert (Ø 7 Tage)</span><b id="stV">0,00 €</b></div>
-      <div class="stat"><span>Ausgegeben</span><b id="stI">0,00 €</b></div>
-      <div class="stat"><span>Gewinn / Verlust</span><b id="stP">0,00 €</b></div>
+      <div class="stat big"><span>Wert meiner Sammlung</span><b id="stV">0,00 €</b><span class="chg" id="stW"></span></div>
+      <div class="stat"><span>Pokémon</span><b id="stPk">0,00 €</b> <small id="stPkN"></small></div>
+      <div class="stat"><span>One Piece</span><b id="stOp">0,00 €</b> <small id="stOpN"></small></div>
     </div>
     <fieldset>
       <legend>Karte hinzufügen</legend>
@@ -225,10 +242,10 @@ legend{padding:0 3px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white
         <select class="field" id="lang" aria-label="Sprache der Karte">
           <option>Deutsch</option><option>Englisch</option><option>Französisch</option><option>Italienisch</option><option>Spanisch</option><option>Portugiesisch</option><option>Japanisch</option><option>Koreanisch</option><option>Chinesisch</option>
         </select>
-        <input class="field" id="q" type="search" autocomplete="off" enterkeyhint="search" placeholder="Nummer wie auf der Karte, z. B. MEW 199 oder 044/128">
+        <input class="field" id="q" type="search" autocomplete="off" enterkeyhint="search" placeholder="Nummer wie auf der Karte: MEW 199, 044/128, OP17-007 oder Name">
       </div>
-      <div class="rows res sunken" id="res" hidden></div>
-      <p class="hint" id="resHint" style="margin-top:6px">Tipp: Set-Kürzel und Nummer stehen unten links auf der Karte. "Hinzufügen" legt sie direkt in deine Sammlung.</p>
+      <div class="rows res" id="res" hidden></div>
+      <p class="hint" id="resHint" style="margin-top:6px">Tipp: Bei Pokémon stehen Set-Kürzel und Nummer unten links, bei One Piece unten rechts (z. B. OP17-007). "Hinzufügen" legt die Karte direkt in deine Sammlung.</p>
     </fieldset>
     <div class="mainrow">
       <fieldset>
@@ -237,46 +254,43 @@ legend{padding:0 3px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white
           <input class="field" id="cq" type="search" autocomplete="off" placeholder="In der Sammlung suchen" aria-label="In der Sammlung suchen">
           <label for="sort">Sortieren: <select class="field" id="sort"><option value="total">Wert gesamt</option><option value="price">Wert pro Karte</option><option value="pl">Gewinn</option><option value="name">Name</option><option value="set">Set</option><option value="added">Zuletzt hinzugefügt</option></select></label>
         </div>
-        <div class="rows coll sunken" id="coll"></div>
+        <div class="rows coll" id="coll"></div>
       </fieldset>
       <fieldset class="det" id="det"><legend>Details</legend></fieldset>
     </div>
     <div class="charts">
-      <fieldset><legend id="c1t">Verlauf: Karte</legend><div class="chart sunken"><canvas id="c1" role="img" aria-label="Preisverlauf der gewählten Karte"></canvas></div><div class="cap" id="c1c"></div></fieldset>
-      <fieldset><legend>Verlauf: Sammlung</legend><div class="chart sunken"><canvas id="c2" role="img" aria-label="Wertverlauf der Sammlung"></canvas></div><div class="cap" id="c2c"></div></fieldset>
+      <fieldset><legend id="c1t">Verlauf: Karte</legend><div class="chart"><canvas id="c1" role="img" aria-label="Preisverlauf der gewählten Karte"></canvas></div><div class="cap" id="c1c"></div></fieldset>
+      <fieldset><legend>Verlauf: Sammlung</legend><div class="chart"><canvas id="c2" role="img" aria-label="Wertverlauf der Sammlung"></canvas></div><div class="cap" id="c2c"></div></fieldset>
     </div>
+  </section>
+
+  <section class="panel" id="p-port" role="tabpanel" aria-labelledby="t-port" hidden>
+    <div class="stats">
+      <div class="stat big"><span>Wert meiner Sammlung</span><b id="ptV">0,00 €</b></div>
+      <div class="stat"><span>Seit dem Hinzufügen</span><b id="ptD">-</b></div>
+      <div class="stat"><span>Karten</span><b id="ptN">0</b></div>
+    </div>
+    <div class="porthead">
+      <label for="pf">Zeigen: <select class="field" id="pf"><option value="all">Alle Karten</option><option value="pk">Nur Pokémon</option><option value="op">Nur One Piece</option></select></label>
+      <span class="hint">Deine Karten von der teuersten bis zur günstigsten. Grün heißt, die Karte ist mehr wert als an dem Tag, an dem du sie eingetragen hast.</span>
+    </div>
+    <div class="ptiles" id="ptiles"></div>
   </section>
 
   <section class="panel" id="p-sets" role="tabpanel" aria-labelledby="t-sets" hidden>
     <div class="bar">
-      <label for="cat">Katalog: <select class="field" id="cat"><option value="intl">International (DE, EN, FR, IT, ES)</option><option value="asia">Japan und Asien</option></select></label>
-      <label class="grow" for="sq"><input class="field" id="sq" type="search" autocomplete="off" placeholder="Set suchen, z. B. MEW, 151, 30 Jahre"></label>
+      <label for="cat">Katalog: <select class="field" id="cat"><option value="intl">Pokémon International (DE, EN, FR, IT, ES)</option><option value="asia">Pokémon Japan und Asien</option><option value="op">One Piece</option></select></label>
+      <label class="grow" for="sq"><input class="field" id="sq" type="search" autocomplete="off" placeholder="Set suchen, z. B. MEW, 151, OP17"></label>
       <label for="mine"><input type="checkbox" id="mine"> Nur Sets mit meinen Karten</label>
     </div>
-    <div class="setsbox sunken" id="sets"></div>
-  </section>
-
-  <section class="panel" id="p-buys" role="tabpanel" aria-labelledby="t-buys" hidden>
-    <fieldset>
-      <legend id="bLegend">Kauf eintragen</legend>
-      <form class="buyform" id="bForm" novalidate>
-        <label>Was <input class="field" id="bName" autocomplete="off" placeholder="z. B. Tin-Box 30 Jahre, Booster, Display"></label>
-        <label>Datum <input class="field" id="bDate" type="date"></label>
-        <label>Preis (€) <input class="field" id="bPrice" inputmode="decimal" placeholder="0,00"></label>
-        <button class="btn" type="submit" id="bOk">Eintragen</button>
-        <button class="btn" type="button" id="bDel" hidden>Entfernen</button>
-      </form>
-      <p class="err" id="bErr"></p>
-    </fieldset>
-    <fieldset><legend>Meine Käufe</legend><div class="rows sunken" id="buys"></div></fieldset>
-    <p class="hint">Einzelkarten mit eigenem Preis trägst du direkt bei der Karte als Kaufpreis ein. Hier kommen Booster, Tin-Boxen und alles andere rein, der Betrag zählt bei "Ausgegeben" mit.</p>
+    <div class="setsbox" id="sets"></div>
   </section>
 
   <section class="panel" id="p-acc" role="tabpanel" aria-labelledby="t-acc" hidden>
     <div class="acc">
       <fieldset><legend>Konto</legend><p id="accInfo" style="margin:0 0 10px"></p><div class="btns"><button class="btn" type="button" id="logoutBtn">Abmelden</button></div></fieldset>
       <fieldset><legend>Sicherung</legend>
-        <p class="hint" style="margin-bottom:10px">Exportiert deine ganze Sammlung als Datei, oder liest eine solche Datei wieder ein (zum Beispiel "meine-sammlung.json").</p>
+        <p class="hint" style="margin-bottom:10px">Exportiert deine ganze Sammlung als Datei, oder liest eine solche Datei wieder ein.</p>
         <div class="btns"><button class="btn" type="button" id="exportBtn">Exportieren</button><label class="btn" for="importFile" style="display:inline-flex;align-items:center">Importieren...</label><input type="file" id="importFile" accept=".json,application/json" hidden></div>
       </fieldset>
       <fieldset><legend>Preise</legend><p id="priceInfo" style="margin:0"></p></fieldset>
@@ -286,7 +300,7 @@ legend{padding:0 3px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white
 
 <div class="layer" id="layer" hidden>
   <form class="dlg" id="dlgMan" hidden novalidate>
-    <div class="tb">Karte von Hand eintragen</div>
+    <div class="tb glass">Karte von Hand eintragen</div>
     <div class="body">
       <p class="hint">Für Karten, die nicht im Katalog stehen. Den Wert trägst du selbst ein.</p>
       <label>Name <input class="field" id="mName" autocomplete="off"></label>
@@ -294,12 +308,12 @@ legend{padding:0 3px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white
       <label>Wert pro Karte (€) <input class="field" id="mVal" inputmode="decimal" placeholder="optional"></label>
       <p class="err" id="mErr"></p>
     </div>
-    <div class="btns"><button class="btn" type="submit">Hinzufügen</button><button class="btn" type="button" data-close>Abbrechen</button></div>
+    <div class="btns"><button class="btn add" type="submit">Hinzufügen</button><button class="btn" type="button" data-close>Abbrechen</button></div>
   </form>
   <form class="dlg" id="dlgAsk" hidden novalidate>
-    <div class="tb">Karte entfernen</div>
+    <div class="tb glass">Karte entfernen</div>
     <div class="body"><p id="askText" style="margin:0"></p></div>
-    <div class="btns"><button class="btn" type="submit">Ja</button><button class="btn" type="button" data-close>Nein</button></div>
+    <div class="btns"><button class="btn add" type="submit">Ja</button><button class="btn" type="button" data-close>Nein</button></div>
   </form>
 </div>
 <div class="toast" id="toast" role="status" hidden></div>
@@ -312,9 +326,13 @@ legend{padding:0 3px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white
   const $ = s => document.querySelector(s), $$ = s => Array.from(document.querySelectorAll(s));
   const EUR = new Intl.NumberFormat('de-DE', {style:'currency', currency:'EUR'});
   const SHORT = {Deutsch:'DE', Englisch:'EN', Französisch:'FR', Italienisch:'IT', Spanisch:'ES', Portugiesisch:'PT', Japanisch:'JP', Koreanisch:'KR', Chinesisch:'CN'};
+  const CM_LANG = {Englisch:1, Französisch:2, Deutsch:3, Spanisch:4, Italienisch:5, Chinesisch:6, Japanisch:7, Portugiesisch:8, Koreanisch:10};
+  const OP_LANGS = ['Englisch', 'Japanisch', 'Französisch', 'Chinesisch', 'Koreanisch'];
   const catOf = l => ['Japanisch','Koreanisch','Chinesisch'].includes(l) ? 'asia' : 'intl';
+  const OP_RE = /\b(?:OP|ST|EB|PRB)\d{2}-\d{3}\b|\bP-\d{3}\b/i;
   const pad = n => String(n).padStart(2,'0');
-  const today = () => { const t = new Date(); return t.getFullYear()+'-'+pad(t.getMonth()+1)+'-'+pad(t.getDate()); };
+  const ymd = t => t.getFullYear()+'-'+pad(t.getMonth()+1)+'-'+pad(t.getDate());
+  const today = () => ymd(new Date());
   const dDE = d => { if (!d) return ''; const [y,m,dd] = String(d).slice(0,10).split('-'); return dd+'.'+m+'.'+y; };
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const num = s => { const t = String(s ?? '').trim().replace(/\s|€/g,''); if (!t) return NaN; return Number(t.includes(',') ? t.replace(/\./g,'').replace(',', '.') : t); };
@@ -326,31 +344,62 @@ legend{padding:0 3px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white
   const nk = s => String(s || '').toLowerCase().replace(/^0+(?=\w)/,'');
   const newId = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2,7);
 
-  const S = {cards:[], buys:[], snaps:[], tab:'cards', sel:null, bsel:null, sort:'total', cq:'', cat:{}, mode:'local', user:null,
-    setsCat:'intl', sq:'', mine:false, openSet:null, askFn:null};
+  const S = {cards:[], buys:[], snaps:[], tab:'cards', sel:null, sort:'total', cq:'', cat:{}, mode:'local', user:null,
+    setsCat:'intl', sq:'', mine:false, openSet:null, askFn:null, pf:'all'};
 
-  // ---------- Bilder (TCGdex) ----------
-  const ASSET = 'https://assets.tcgdex.net/';
-  function cardImgs(k, sr, setId, lid, q) {
-    const p = '/' + encodeURIComponent(sr) + '/' + encodeURIComponent(setId) + '/' + encodeURIComponent(lid) + '/' + q + '.webp';
-    return k === 'asia' ? [ASSET + 'ja' + p] : [ASSET + 'de' + p, ASSET + 'en' + p];
+  // ---------- One Piece: Versionen ----------
+  const opBase = id => String(id).split('_')[0];
+  function opVariant(id) {
+    const m = String(id).match(/_([pr])(\d+)$/);
+    if (!m) return '';
+    return m[1] === 'p' ? 'Parallel' + (m[2] > 1 ? ' ' + m[2] : '') : 'Reprint' + (m[2] > 1 ? ' ' + m[2] : '');
   }
-  function logoImgs(k, sr, setId) {
-    const p = '/' + encodeURIComponent(sr) + '/' + encodeURIComponent(setId) + '/logo.webp';
+
+  // ---------- Bilder: mehrere Quellen, die nächste springt ein, wenn eine nichts liefert ----------
+  const ASSET = 'https://assets.tcgdex.net/';
+  function cardImgs(k, s, lid, q) {
+    if (k === 'op') {
+      const f = encodeURIComponent(lid) + '.png';
+      return ['https://en.onepiece-cardgame.com/images/cardlist/card/' + f, 'https://www.onepiece-cardgame.com/images/cardlist/card/' + f,
+        'https://asia-en.onepiece-cardgame.com/images/cardlist/card/' + f];
+    }
+    if (!s || !s.sr) return [];
+    const p = '/' + encodeURIComponent(s.sr) + '/' + encodeURIComponent(s.id) + '/' + encodeURIComponent(lid) + '/' + q + '.webp';
+    if (k === 'asia') return [ASSET + 'ja' + p, ASSET + 'zh-tw' + p];
+    const out = [ASSET + 'de' + p, ASSET + 'en' + p];
+    if (s.pi) {
+      const n = /^\d+$/.test(lid) ? String(+lid) : lid;
+      let u = s.pi.replace('{n}', encodeURIComponent(n));
+      if (q === 'high') u = u.replace(/\.png$/, '_hires.png').replace(/\/small$/, '/large');
+      out.push(u);
+    }
+    return out;
+  }
+  function logoImgs(k, s) {
+    if (!s.sr) return [];
+    const p = '/' + encodeURIComponent(s.sr) + '/' + encodeURIComponent(s.id) + '/logo.webp';
     return k === 'asia' ? [ASSET + 'ja' + p, ASSET + 'en' + p] : [ASSET + 'de' + p, ASSET + 'en' + p];
   }
-  function imgTag(urls, cls, alt, lazy) {
-    if (!urls.length) return '';
-    return `<img class="${cls}" src="${esc(urls[0])}" data-fb="${esc(urls.slice(1).join(' '))}" alt="${esc(alt)}"${lazy ? ' loading="lazy"' : ''} decoding="async">`;
+  function imgTag(urls, cls, alt, lazy, ph) {
+    if (!urls.length) return ph != null ? `<span class="th ${cls}">${esc(ph)}</span>` : '';
+    return `<img class="${cls}" src="${esc(urls[0])}" data-fb="${esc(urls.slice(1).join(' '))}"${ph != null ? ` data-ph="${esc(ph)}"` : ''} alt="${esc(alt)}"${lazy ? ' loading="lazy"' : ''} decoding="async">`;
   }
   document.addEventListener('error', e => {
     const img = e.target; if (!(img instanceof HTMLImageElement) || img.dataset.fb == null) return;
     const rest = img.dataset.fb.split(' ').filter(Boolean);
-    if (rest.length) { img.dataset.fb = rest.slice(1).join(' '); img.src = rest[0]; }
-    else { img.removeAttribute('data-fb'); img.style.visibility = 'hidden'; const w = img.closest('.logo'); if (w) w.hidden = true; }
+    if (rest.length) { img.dataset.fb = rest.slice(1).join(' '); img.src = rest[0]; return; }
+    img.removeAttribute('data-fb');
+    if (img.dataset.ph != null) { const sp = document.createElement('span'); sp.className = 'th ' + img.className; sp.textContent = img.dataset.ph; img.replaceWith(sp); return; }
+    img.style.visibility = 'hidden'; const w = img.closest('.logo'); if (w) w.hidden = true;
   }, true);
+  function setOf(c) { const cat = S.cat[c.cat]; return cat ? cat.byId.get(c.setId) : null; }
+  function imgsFor(c, q) {
+    if (c.manual) return [];
+    if (c.cat === 'op') return cardImgs('op', null, c.localId, q);
+    return cardImgs(c.cat, setOf(c) || {sr:c.sr, id:c.setId}, c.localId, q);
+  }
 
-  // ---------- Katalog mit Preisen ----------
+  // ---------- Kataloge mit Preisen ----------
   const catP = {};
   function loadCat(k) {
     if (!catP[k]) catP[k] = fetch('data/catalog-' + k + '.json').then(r => { if (!r.ok) throw 0; return r.json(); }).then(d => {
@@ -362,6 +411,7 @@ legend{padding:0 3px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white
   }
   const code = s => (s.a || s.id).toUpperCase();
   const printed = (s, l) => (s.o > 0 && /^\d+$/.test(l)) ? l + '/' + String(s.o).padStart(Math.min(l.length, 3), '0') : l;
+  const dispNum = (k, s, l) => k === 'op' ? opBase(l) : code(s) + ' ' + printed(s, l);
   const rowPrice = (c, variant) => variant === 'r' ? (c[3] ?? c[2] ?? null) : (c[2] ?? c[3] ?? null);
 
   function search(cat, q, limit) {
@@ -385,6 +435,23 @@ legend{padding:0 3px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white
     }
     return out;
   }
+  function searchOp(cat, q, limit) {
+    const codes = (String(q).toUpperCase().match(/\b(?:OP|ST|EB|PRB)\d{2}-\d{3}\b|\bP-\d{3}\b/g) || []);
+    const words = norm(String(q).replace(/\b(?:OP|ST|EB|PRB)\d{2}-\d{3}\b|\bP-\d{3}\b/gi, ' ')).split(' ').filter(Boolean);
+    if (!codes.length && !words.length) return [];
+    const out = [];
+    for (const s of cat.sets) {
+      if (codes.length && !codes.some(c => c.split('-')[0] === s.id)) continue;
+      const sn = norm(s.n);
+      for (const c of s.c) {
+        if (codes.length && !codes.includes(opBase(c[0]))) continue;
+        const cn = norm(c[1]);
+        if (!words.every(w => cn.includes(w) || sn.includes(w) || norm(s.id) === w)) continue;
+        out.push({s, c}); if (out.length >= limit) return out;
+      }
+    }
+    return out;
+  }
 
   // ---------- Werte ----------
   function pts(c) {
@@ -400,17 +467,37 @@ legend{padding:0 3px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white
   }
   const price = c => { const p = pts(c); return p.length ? p[p.length-1].v : null; };
   const qty = c => Math.max(1, Math.round(+c.qty || 1));
-  const hasBuy = c => c.buy != null && c.buy !== '' && !isNaN(+c.buy);
-  const pl = c => { const v = price(c); return hasBuy(c) && v != null ? (v - c.buy) * qty(c) : null; };
+  const game = c => c.cat === 'op' ? 'op' : 'pk';
+  // Wert am Tag des Hinzufügens: gespeichert (p0), sonst der erste bekannte Preis
+  const startPrice = c => { if (c.p0 != null && !isNaN(+c.p0)) return +c.p0; const p = pts(c); return p.length ? p[0].v : null; };
+  const plLabel = d => d > 0.004 ? 'Gewinn ' + signEUR(d) : d < -0.004 ? 'Verlust ' + signEUR(d) : 'Unverändert';
+  const diff = c => { const v = price(c), s = startPrice(c); return v != null && s != null ? (v - s) * qty(c) : null; };
   function totals() {
-    let val = 0, inv = S.buys.reduce((a,b) => a + (+b.price || 0), 0), n = 0;
-    S.cards.forEach(c => { val += (price(c) || 0) * qty(c); n += qty(c); if (hasBuy(c)) inv += c.buy * qty(c); });
-    return {val, inv, n, pl: val - inv};
+    const T = {val:0, n:0, pk:0, pkN:0, op:0, opN:0, d:0, hasD:false};
+    S.cards.forEach(c => {
+      const v = (price(c) || 0) * qty(c), g = game(c), d = diff(c);
+      T.val += v; T.n += qty(c); T[g] += v; T[g + 'N'] += qty(c);
+      if (d != null) { T.d += d; T.hasD = true; }
+    });
+    return T;
+  }
+  function weekChange() {
+    const lim = ymd(new Date(Date.now() - 7 * 864e5));
+    const old = [...S.snaps].reverse().find(s => s.d <= lim);
+    if (!old) return null;
+    let d = 0, any = false;
+    S.cards.forEach(c => {
+      if (c.manual) return;
+      const a = old.p && old.p[c.key], v = price(c); if (!a || v == null) return;
+      const ov = c.variant === 'r' ? (a[1] ?? a[0]) : (a[0] ?? a[1]); if (ov == null) return;
+      d += (v - ov) * qty(c); any = true;
+    });
+    return any ? d : null;
   }
   function collSeries() {
     const cs = S.cards.map(c => ({c, p: pts(c), q: qty(c)})), dates = new Set();
     cs.forEach(x => { x.p.forEach(p => dates.add(p.d)); if (x.c.added) dates.add(x.c.added); });
-    return [...dates].filter(Boolean).sort().slice(-160).map(d => {
+    return [...dates].filter(Boolean).sort().slice(-200).map(d => {
       let v = 0;
       for (const x of cs) {
         if ((x.c.added || (x.p[0] && x.p[0].d) || d) > d || !x.p.length) continue;
@@ -418,16 +505,16 @@ legend{padding:0 3px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white
         v += val * x.q;
       }
       return {d, v};
-    });
+    }).filter((p, i, a) => a.slice(0, i + 1).some(x => x.v > 0));
   }
-  // Wochenpunkt für den Verlauf: einmal pro Katalog-Stand speichern
+  // Verlaufspunkt: einmal pro Preisstand speichern
   let snapBusy = false;
   async function ensureSnap() {
     const u = S.cat.intl && S.cat.intl.u;
     if (!u || snapBusy || !S.loaded || S.snaps.some(s => s.d === u)) return;
     const keys = S.cards.filter(c => !c.manual && c.key);
     if (!keys.length) return;
-    if (keys.some(c => c.cat === 'asia') && !S.cat.asia) { loadCat('asia').catch(() => {}); return; }
+    for (const k of ['asia', 'op']) if (keys.some(c => c.cat === k) && !S.cat[k]) { loadCat(k).catch(() => {}); return; }
     const p = {};
     keys.forEach(c => { const hit = S.cat[c.cat] && S.cat[c.cat].idx.get(c.key); if (hit && hit.c.length > 2) p[c.key] = hit.c.slice(2); });
     if (!Object.keys(p).length) return;
@@ -479,90 +566,126 @@ legend{padding:0 3px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white
   async function addCard(k, s, c, variant, lang) {
     const key = k + ':' + s.id + '/' + c[0];
     const ex = S.cards.find(x => x.key === key && (x.variant || 'n') === variant && x.lang === lang);
-    const name = c[1] || 'Karte ' + c[0];
+    const vl = k === 'op' ? opVariant(c[0]) : '';
+    const name = (c[1] || 'Karte ' + c[0]) + (vl ? ' (' + vl + ')' : '');
     if (ex) { S.sel = ex.id; await store.put(Object.assign({}, ex, {qty: qty(ex) + 1}), 'card'); toast(name + ' ist jetzt ' + (qty(ex) + 1) + 'x in deiner Sammlung.'); return; }
-    const doc = {id:newId('c'), key, cat:k, setId:s.id, localId:c[0], name, set:s.n, code:code(s), num:printed(s, c[0]), sr:s.sr || '', lang, variant, qty:1, buy:null, added:today()};
+    const doc = {id:newId('c'), key, cat:k, setId:s.id, localId:c[0], name, set:s.n, code:k === 'op' ? '' : code(s), num:k === 'op' ? opBase(c[0]) : printed(s, c[0]),
+      sr:s.sr || '', lang, variant, qty:1, p0:rowPrice(c, variant), added:today()};
     S.sel = doc.id; await store.put(doc, 'card'); ensureSnap(); toast(name + (variant === 'r' ? ' (Reverse Holo)' : '') + ' hinzugefügt.');
   }
 
   // ---------- Suche ----------
   let qT = null, qSeq = 0;
-  function runSearch() {
-    const q = $('#q').value.trim(), box = $('#res'), k = catOf($('#lang').value), seq = ++qSeq;
+  async function runSearch() {
+    const q = $('#q').value.trim(), box = $('#res'), seq = ++qSeq;
     if (!q) { box.hidden = true; $('#resHint').hidden = false; return; }
     box.hidden = false; $('#resHint').hidden = true;
+    const isOp = OP_RE.test(q), k = isOp ? 'op' : catOf($('#lang').value);
     if (!S.cat[k]) box.innerHTML = '<p class="muted">Katalog wird geladen...</p>';
-    loadCat(k).then(cat => {
+    try {
+      let hits = [];
+      if (isOp) { const cat = await loadCat('op'); hits = searchOp(cat, q, 40).map(h => Object.assign(h, {k:'op'})); }
+      else {
+        const cat = await loadCat(k); hits = search(cat, q, 40).map(h => Object.assign(h, {k}));
+        // Nur ein Name eingegeben: auch bei One Piece nachsehen
+        if (hits.length < 40 && !/\d/.test(q)) { const op = await loadCat('op').catch(() => null); if (op) hits = hits.concat(searchOp(op, q, 40 - hits.length).map(h => Object.assign(h, {k:'op'}))); }
+      }
       if (seq !== qSeq) return;
-      const hits = search(cat, q, 40);
-      box._hits = hits; box._k = cat.k;
-      box.innerHTML = hits.map((h, i) => resultRow(cat.k, h.s, h.c, i)).join('') +
+      box._hits = hits;
+      box.innerHTML = hits.map((h, i) => resultRow(h.k, h.s, h.c, i)).join('') +
         `<p class="muted">${hits.length ? (hits.length >= 40 ? 'Mehr als 40 Treffer, gib Set-Kürzel und Nummer zusammen ein. ' : '') : 'Keine Karte gefunden. Prüf Sprache und Nummer. '}Nicht dabei? <a href="#" data-act="manual">Von Hand eintragen</a></p>`;
-    }).catch(() => { if (seq === qSeq) box.innerHTML = '<p class="muted">Der Katalog konnte nicht geladen werden. <a href="#" data-act="manual">Von Hand eintragen</a></p>'; });
+    } catch { if (seq === qSeq) box.innerHTML = '<p class="muted">Der Katalog konnte nicht geladen werden. <a href="#" data-act="manual">Von Hand eintragen</a></p>'; }
   }
   function resultRow(k, s, c, i) {
-    const n = ownedCount(k + ':' + s.id + '/' + c[0]), v = c[2] ?? null, vr = c[3] ?? null;
-    return `<div class="row${n ? ' own' : ''}">${s.sr ? imgTag(cardImgs(k, s.sr, s.id, c[0], 'low'), 'th', '', true) : '<span class="th"></span>'}<span class="no">${esc(code(s))} ${esc(printed(s, c[0]))}</span>
-      <span class="nm"><b>${esc(c[1] || '(ohne Namen)')}</b><small>${esc(s.n)} · ${esc((s.d || '').slice(0,4))}${n ? ' · <span class="have">✓ ' + n + 'x in Sammlung</span>' : ''}</small></span>
+    const n = ownedCount(k + ':' + s.id + '/' + c[0]), v = c[2] ?? null, vr = c[3] ?? null, vl = k === 'op' ? opVariant(c[0]) : '';
+    const sub = k === 'op' ? ['One Piece', s.n, vl].filter(Boolean).join(' · ') : s.n + ' · ' + (s.d || '').slice(0,4);
+    return `<div class="row${n ? ' own' : ''}">${imgTag(cardImgs(k, s, c[0], 'low'), 'th', '', true, k === 'op' ? opBase(c[0]) : c[0])}<span class="no">${esc(dispNum(k, s, c[0]))}</span>
+      <span class="nm"><b>${esc(c[1] || '(ohne Namen)')}</b><small>${esc(sub)}${n ? ' · <span class="have">✓ ' + n + 'x in Sammlung</span>' : ''}</small></span>
       <span class="pr">${v != null ? '<b>' + eur(v) + '</b>' : '<span class="muted">kein Preis</span>'}${vr != null ? '<small>Reverse ' + eur(vr) + '</small>' : ''}</span>
       <span class="act"><button class="btn add" type="button" data-add="${i}" data-v="n">Hinzufügen</button>${vr != null ? `<button class="btn" type="button" data-add="${i}" data-v="r" title="Als Reverse Holo hinzufügen">RH</button>` : ''}</span></div>`;
   }
 
   // ---------- Sammlung ----------
+  const subOf = c => [c.code && c.num ? c.code + ' ' + c.num : c.num, c.set, SHORT[c.lang] || c.lang].filter(Boolean).join(' · ');
   function visible() {
     const q = norm(S.cq);
     const arr = S.cards.filter(c => !q || norm([c.name, c.set, c.code, c.num, c.lang].join(' ')).includes(q));
-    const f = {total:c => -((price(c) || 0) * qty(c)), price:c => -(price(c) || 0), pl:c => -(pl(c) ?? -1e12), name:c => c.name || '', set:c => (c.set || '') + ' ' + String(c.localId || '').padStart(4,'0'), added:c => -Date.parse(c.added || 0) || 0}[S.sort];
+    const f = {total:c => -((price(c) || 0) * qty(c)), price:c => -(price(c) || 0), pl:c => -(diff(c) ?? -1e12), name:c => c.name || '', set:c => (c.set || '') + ' ' + String(c.localId || '').padStart(4,'0'), added:c => -Date.parse(c.added || 0) || 0}[S.sort];
     return arr.sort((a,b) => { const x = f(a), y = f(b); return (typeof x === 'string' ? x.localeCompare(y, 'de', {numeric:true}) : x - y) || String(a.name).localeCompare(String(b.name), 'de'); });
   }
   function renderColl() {
     const box = $('#coll');
     if (!S.loaded) { box.innerHTML = '<p class="muted">Sammlung wird geladen...</p>'; return; }
-    if (!S.cards.length) { box.innerHTML = '<p>Noch keine Karten. Gib oben die Nummer einer Karte ein und klick auf "Hinzufügen". Deine bisherige Sammlung holst du im Reiter "Konto" über "Importieren" rein.</p>'; return; }
+    if (!S.cards.length) { box.innerHTML = '<p>Noch keine Karten. Gib oben die Nummer einer Karte ein und klick auf "Hinzufügen".</p>'; return; }
     const rows = visible();
-    box.innerHTML = `<div class="crow h"><span>Karte</span><span>Anz.</span><span>Pro Karte</span><span>Gesamt</span><span>+/-</span></div>` + (rows.length ? rows.map(c => {
-      const v = price(c), p = pl(c);
+    box.innerHTML = `<div class="crow h"><span></span><span>Karte</span><span>Anz.</span><span>Pro Karte</span><span>Gesamt</span><span>+/-</span></div>` + (rows.length ? rows.map(c => {
+      const v = price(c), d = diff(c);
       return `<div class="crow" role="option" tabindex="0" data-id="${esc(c.id)}" aria-selected="${c.id === S.sel}">
-        <span><b>${esc(c.name)}${c.variant === 'r' ? ' <small style="display:inline">RH</small>' : ''}</b><small>${esc([c.code && c.num ? c.code + ' ' + c.num : c.num, c.set, SHORT[c.lang] || c.lang].filter(Boolean).join(' · '))}</small></span>
-        <span>${qty(c)}x</span><span>${eur(v)}</span><span><b>${v == null ? '-' : eur(v * qty(c))}</b></span><span class="${signCls(p)}">${signEUR(p)}</span></div>`;
+        ${imgTag(imgsFor(c, 'low'), 'th', '', true, c.num || '')}
+        <span><b>${esc(c.name)}${c.variant === 'r' ? ' <small style="display:inline">RH</small>' : ''}</b><small>${esc(subOf(c))}</small></span>
+        <span>${qty(c)}x</span><span>${eur(v)}</span><span><b>${v == null ? '-' : eur(v * qty(c))}</b></span><span class="${signCls(d)}">${signEUR(d)}</span></div>`;
     }).join('') : `<p class="muted">Keine Karte passt zu "${esc(S.cq)}".</p>`);
   }
   function renderStats() {
-    const T = totals();
-    $('#stN').textContent = T.n; $('#stV').textContent = EUR.format(T.val); $('#stI').textContent = EUR.format(T.inv);
-    $('#stP').textContent = signEUR(T.pl); $('#stP').className = signCls(T.pl);
+    const T = totals(), w = weekChange();
+    $('#stV').textContent = EUR.format(T.val);
+    $('#stW').className = 'chg ' + signCls(w); $('#stW').textContent = w == null ? '' : signEUR(w) + ' seit letzter Woche';
+    $('#stPk').textContent = EUR.format(T.pk); $('#stPkN').textContent = '· ' + T.pkN + ' Karten';
+    $('#stOp').textContent = EUR.format(T.op); $('#stOpN').textContent = '· ' + T.opN + ' Karten';
     const u = S.cat.intl && S.cat.intl.u;
-    $('#meta').textContent = (u ? 'Preise Ø 7 Tage, Stand ' + dDE(u) : 'Preise werden geladen') + (sb ? '' : ' · nur auf diesem Gerät');
-    $('#priceInfo').textContent = (u ? 'Aktueller Preisstand: ' + dDE(u) + '. ' : '') + 'Die Preise kommen aus dem Cardmarket-Preisguide (Durchschnitt der letzten 7 Tage) und werden jeden Montag automatisch erneuert. Einmal pro Woche öffnen reicht, damit der Verlauf einen neuen Punkt bekommt.';
+    $('#meta').textContent = (u ? 'Preise vom ' + dDE(u) : 'Preise werden geladen') + (sb ? '' : ' · nur auf diesem Gerät');
+    $('#priceInfo').textContent = (u ? 'Aktueller Preisstand: ' + dDE(u) + '. ' : '') + 'Die Preise kommen aus dem Cardmarket-Preisguide und werden jeden Tag automatisch erneuert. Damit einzelne Ausreißer den Wert nicht verfälschen, nimmt die App den mittleren Wert aus 7-Tage-Schnitt, 30-Tage-Schnitt und Trend. Bei Pokémon gilt der Preis für alle europäischen Sprachen zusammen, japanische Karten haben eigene Preise.';
     $('#accInfo').textContent = sb ? (S.user ? 'Angemeldet als ' + S.user.email + '. Deine Sammlung ist auf allen Geräten dieselbe.' : '') : 'Kein Online-Konto eingerichtet. Die Sammlung liegt nur auf diesem Gerät.';
     $('#logoutBtn').hidden = !sb;
   }
+  function cmLink(c) {
+    const g = c.cat === 'op' ? 'OnePiece' : 'Pokemon';
+    const q = c.cat === 'op' ? c.num : String(c.name).replace(/\(.*?\)/g, '').trim();
+    const l = CM_LANG[c.lang];
+    return 'https://www.cardmarket.com/de/' + g + '/Products/Search?searchString=' + encodeURIComponent(q) + (l ? '&language=' + l : '');
+  }
   function renderDet() {
     const c = S.cards.find(x => x.id === S.sel), box = $('#det');
-    if (!c) { box.innerHTML = '<legend>Details</legend><p class="muted" style="margin:0">Klick eine Karte in deiner Sammlung an. Hier stellst du Anzahl, Kaufpreis und Sprache ein.</p>'; return; }
-    const v = price(c), p = pl(c), hit = S.cat[c.cat] && S.cat[c.cat].idx.get(c.key), vr = hit ? hit.c[3] ?? null : null;
-    const imgs = !c.manual && c.sr ? cardImgs(c.cat, c.sr, c.setId, c.localId, 'low') : [];
-    const big = !c.manual && c.sr ? cardImgs(c.cat, c.sr, c.setId, c.localId, 'high')[0] : null;
-    const cm = 'https://www.cardmarket.com/de/Pokemon/Products/Search?searchString=' + encodeURIComponent(String(c.name).replace(/\(.*?\)/g,'').trim());
-    box.innerHTML = `<legend>Details</legend>
-      <div class="top">${imgs.length ? `<a class="cardimg sunken" href="${esc(big)}" target="_blank" rel="noopener" title="Groß ansehen">${imgTag(imgs, '', 'Kartenbild ' + c.name, false)}</a>` : ''}
-      <div><p class="name">${esc(c.name)}</p><p class="sub">${esc([c.code && c.num ? c.code + ' ' + c.num : c.num, c.set].filter(Boolean).join(' · '))}</p>
-      <div class="price">${c.manual ? 'Eigener Wert' : 'Cardmarket Ø 7 Tage'}${c.variant === 'r' ? ' (Reverse Holo)' : ''}<br><b>${eur(v)}</b>${qty(c) > 1 && v != null ? `<br><span class="muted">× ${qty(c)} = ${eur(v * qty(c))}</span>` : ''}${p != null ? `<br><span class="${signCls(p)}">${signEUR(p)} gegenüber Kaufpreis</span>` : ''}</div></div></div>
+    if (!c) { box.innerHTML = '<legend>Details</legend><p class="muted" style="margin:0">Klick eine Karte in deiner Sammlung an. Hier siehst du Bild und Wert und stellst Anzahl und Sprache ein.</p>'; return; }
+    const v = price(c), d = diff(c), hit = S.cat[c.cat] && S.cat[c.cat].idx.get(c.key), vr = hit ? hit.c[3] ?? null : null;
+    const imgs = imgsFor(c, 'low'), big = imgsFor(c, 'high')[0];
+    const langs = c.cat === 'op' ? OP_LANGS : Object.keys(SHORT);
+    box.innerHTML = `<legend>${esc(c.name)}</legend>
+      <div class="top"><a class="cardimg" ${big ? `href="${esc(big)}" target="_blank" rel="noopener" title="Groß ansehen"` : ''}>${imgTag(imgs, '', 'Kartenbild ' + c.name, false, c.num || c.name)}</a>
+      <div><p class="sub" style="margin-top:0">${esc([c.code && c.num ? c.code + ' ' + c.num : c.num, c.set].filter(Boolean).join(' · '))}</p>
+      <div class="price"><span class="lbl">${c.manual ? 'Eigener Wert' : 'Aktueller Wert'}${c.variant === 'r' ? ' (Reverse Holo)' : ''}</span><b>${eur(v)}</b>${qty(c) > 1 && v != null ? `<span class="muted">× ${qty(c)} = ${eur(v * qty(c))}</span><br>` : ''}${d != null ? `<span class="chip ${signCls(d)}">${plLabel(d)}</span> <span class="muted">seit dem Hinzufügen</span>` : ''}</div></div></div>
       <dl class="kv">
         <dt>Anzahl</dt><dd><span class="step"><button class="btn sq" type="button" data-qty="-1" aria-label="Eine weniger">−</button><b>${qty(c)}</b><button class="btn sq" type="button" data-qty="1" aria-label="Eine mehr">+</button></span></dd>
-        <dt><label for="dBuy">Kaufpreis / Stk.</label></dt><dd><input class="field" id="dBuy" inputmode="decimal" placeholder="leer, z. B. wenn gezogen" value="${hasBuy(c) ? String((+c.buy).toFixed(2)).replace('.', ',') : ''}"></dd>
-        <dt><label for="dLang">Sprache</label></dt><dd><select class="field" id="dLang">${Object.keys(SHORT).map(l => `<option${l === c.lang ? ' selected' : ''}>${l}</option>`).join('')}</select></dd>
-        ${!c.manual && (vr != null || c.variant === 'r') ? `<dt><label for="dVar">Variante</label></dt><dd><select class="field" id="dVar"><option value="n"${c.variant !== 'r' ? ' selected' : ''}>Normal / Holo</option><option value="r"${c.variant === 'r' ? ' selected' : ''}>Reverse Holo</option></select></dd>` : ''}
+        <dt><label for="dLang">Sprache</label></dt><dd><select class="field" id="dLang">${(langs.includes(c.lang) ? langs : [c.lang].concat(langs)).map(l => `<option${l === c.lang ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select></dd>
+        ${!c.manual && c.cat !== 'op' && (vr != null || c.variant === 'r') ? `<dt><label for="dVar">Variante</label></dt><dd><select class="field" id="dVar"><option value="n"${c.variant !== 'r' ? ' selected' : ''}>Normal / Holo</option><option value="r"${c.variant === 'r' ? ' selected' : ''}>Reverse Holo</option></select></dd>` : ''}
         ${c.manual ? `<dt><label for="dVal">Wert / Stk.</label></dt><dd><input class="field" id="dVal" inputmode="decimal" placeholder="0,00" value="${v != null ? String(v.toFixed(2)).replace('.', ',') : ''}"></dd>` : ''}
       </dl>
-      <div class="links"><a href="${cm}" target="_blank" rel="noopener">Auf Cardmarket ansehen ↗</a></div>`;
+      ${c.manual ? '' : `<div class="links"><a href="${esc(cmLink(c))}" target="_blank" rel="noopener">Angebote auf Cardmarket ansehen ↗</a></div>`}`;
     const save = patch => store.put(Object.assign({}, c, patch), 'card');
-    const buyIn = $('#dBuy'); let bt = null;
-    buyIn.addEventListener('input', () => { clearTimeout(bt); bt = setTimeout(() => { const t = buyIn.value.trim(); const n = t ? num(t) : null; if (t && (isNaN(n) || n < 0)) return; save({buy: n == null ? null : r2(n)}); }, 800); });
     $('#dLang').addEventListener('change', e => save({lang: e.target.value}));
     const dv = $('#dVar'); if (dv) dv.addEventListener('change', e => save({variant: e.target.value}));
     const dval = $('#dVal'); let vt = null;
     if (dval) dval.addEventListener('input', () => { clearTimeout(vt); vt = setTimeout(() => { const n = num(dval.value); if (isNaN(n) || n < 0) return; const h = (c.hist || []).filter(x => x.d !== today()); h.push({d:today(), v:r2(n)}); save({hist:h}); }, 800); });
+  }
+
+  // ---------- Portfolio ----------
+  function renderPort() {
+    const T = totals();
+    $('#ptV').textContent = EUR.format(T.val); $('#ptN').textContent = T.n;
+    $('#ptD').textContent = T.hasD ? signEUR(T.d) : '-'; $('#ptD').className = signCls(T.hasD ? T.d : null);
+    const box = $('#ptiles');
+    if (!S.loaded) { box.innerHTML = '<p class="muted">Sammlung wird geladen...</p>'; return; }
+    const list = S.cards.filter(c => S.pf === 'all' || game(c) === S.pf)
+      .sort((a,b) => (price(b) ?? -1) - (price(a) ?? -1) || ((price(b) || 0) * qty(b)) - ((price(a) || 0) * qty(a)) || String(a.name).localeCompare(String(b.name), 'de'));
+    if (!list.length) { box.innerHTML = '<p class="muted">Hier sind noch keine Karten.</p>'; return; }
+    box.innerHTML = list.map((c, i) => {
+      const v = price(c), d = diff(c);
+      return `<button type="button" class="ptile" data-pick="${esc(c.id)}"><span class="rk">${i + 1}</span>
+        <span class="im">${imgTag(imgsFor(c, 'low'), '', 'Kartenbild ' + c.name, true, c.num || c.name)}</span>
+        <b>${esc(c.name)}</b><small>${esc(subOf(c))}</small>
+        <span class="v">${eur(v)}${qty(c) > 1 ? ` <small style="display:inline">× ${qty(c)}</small>` : ''}</span>
+        ${d != null ? `<span><span class="chip ${signCls(d)}">${plLabel(d)}</span></span>` : '<span class="muted" style="font-size:12px">noch kein Vergleich</span>'}</button>`;
+    }).join('');
   }
 
   // ---------- Diagramme im XP-Stil ----------
@@ -594,7 +717,8 @@ legend{padding:0 3px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white
       g.beginPath(); h.forEach((p,i) => i ? g.lineTo(X(p.t), Y(p.v)) : g.moveTo(X(p.t), Y(p.v))); g.lineTo(X(t1), H - B); g.lineTo(X(t0), H - B); g.closePath(); g.fillStyle = grad; g.fill();
       g.beginPath(); h.forEach((p,i) => i ? g.lineTo(X(p.t), Y(p.v)) : g.moveTo(X(p.t), Y(p.v))); g.strokeStyle = blue; g.lineWidth = 2.5; g.lineJoin = 'round'; g.stroke();
     }
-    h.forEach((p,i) => { const last = i === h.length - 1; g.beginPath(); g.arc(X(p.t), Y(p.v), last ? 4.5 : 3, 0, Math.PI*2); g.fillStyle = last ? blue : '#fff'; g.fill(); g.strokeStyle = blue; g.lineWidth = 2; g.stroke(); });
+    const dots = h.length <= 40;
+    h.forEach((p,i) => { const last = i === h.length - 1; if (!dots && !last) return; g.beginPath(); g.arc(X(p.t), Y(p.v), last ? 4.5 : 3, 0, Math.PI*2); g.fillStyle = last ? blue : '#fff'; g.fill(); g.strokeStyle = blue; g.lineWidth = 2; g.stroke(); });
     const last = h[h.length-1], lx = X(last.t);
     g.font = 'bold 12px ' + col('--ui'); g.fillStyle = '#1b3f9a'; g.textBaseline = 'bottom';
     g.textAlign = lx > W - 110 ? 'right' : (lx < L + 60 ? 'left' : 'center');
@@ -605,9 +729,9 @@ legend{padding:0 3px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white
     $('#c1t').textContent = c ? 'Verlauf: ' + c.name : 'Verlauf: Karte';
     const p = c ? pts(c) : [];
     draw($('#c1'), p, c ? 'Noch kein Preis für diese Karte' : 'Wähle eine Karte aus');
-    $('#c1c').innerHTML = c ? (p.length ? `<span>${p.length} Messpunkt${p.length === 1 ? '' : 'e'} seit ${dDE(p[0].d)}</span><span>jede Woche kommt einer dazu</span>` : '<span>Kein Preis vorhanden</span>') : '<span>&nbsp;</span>';
+    $('#c1c').innerHTML = c ? (p.length ? `<span>${p.length} Messpunkt${p.length === 1 ? '' : 'e'} seit ${dDE(p[0].d)}</span><span>jeden Tag, an dem du die App öffnest, kommt einer dazu</span>` : '<span>Kein Preis vorhanden</span>') : '<span>&nbsp;</span>';
     const all = collSeries(); draw($('#c2'), all, 'Noch keine Karten');
-    $('#c2c').innerHTML = all.length > 1 ? `<span>seit ${dDE(all[0].d)}</span><span class="${signCls(all[all.length-1].v - all[0].v)}">${signEUR(all[all.length-1].v - all[0].v)}</span>` : all.length ? `<span>Verlauf startet am ${dDE(all[0].d)}</span><span>jede Woche kommt ein Punkt dazu</span>` : '<span>&nbsp;</span>';
+    $('#c2c').innerHTML = all.length > 1 ? `<span>seit ${dDE(all[0].d)}</span><span class="${signCls(all[all.length-1].v - all[0].v)}">${signEUR(all[all.length-1].v - all[0].v)}</span>` : all.length ? `<span>Verlauf startet am ${dDE(all[0].d)}</span><span>mit jedem neuen Preisstand kommt ein Punkt dazu</span>` : '<span>&nbsp;</span>';
   }
 
   // ---------- Sets ----------
@@ -620,35 +744,20 @@ legend{padding:0 3px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white
       if (S.openSet && cat.byId.get(S.openSet)) return renderSet(cat, cat.byId.get(S.openSet));
       const q = norm(S.sq), mine = new Set(S.cards.filter(c => c.cat === cat.k).map(c => c.setId));
       const sets = cat.sets.filter(s => (!q || norm([s.n, s.id, s.a, s.s, (s.d || '').slice(0,4)].join(' ')).includes(q)) && (!S.mine || mine.has(s.id)));
-      if (!sets.length) { box.innerHTML = `<p class="muted">${S.mine ? 'In diesem Katalog hast du noch keine Karten.' : 'Kein Set gefunden. Versuch es mit dem Kürzel von der Karte, zum Beispiel MEW.'}</p>`; return; }
+      if (!sets.length) { box.innerHTML = `<p class="muted">${S.mine ? 'In diesem Katalog hast du noch keine Karten.' : 'Kein Set gefunden. Versuch es mit dem Kürzel von der Karte, zum Beispiel MEW oder OP17.'}</p>`; return; }
       const groups = []; sets.forEach(s => { let g = groups[groups.length-1]; if (!g || g.n !== s.s) groups.push(g = {n:s.s, l:[]}); g.l.push(s); });
       box.innerHTML = groups.map(g => `<section class="series"><h3><span>${esc(g.n || 'Sonstige')}</span><span class="muted">${g.l.length} Sets</span></h3><div class="tiles">${g.l.map(s => {
         const n = ownedIn(cat.k, s.id).size, tot = s.o || s.c.length, pct = Math.min(100, n / tot * 100);
-        return `<button type="button" class="tile${n ? ' has' : ''}" data-set="${esc(s.id)}">${s.sr ? `<span class="logo">${imgTag(logoImgs(cat.k, s.sr, s.id), '', 'Logo ' + s.n, true)}</span>` : ''}<span class="top"><span class="code">${esc(code(s))}</span><span class="muted">${esc((s.d || '').slice(0,4))}</span></span><span class="t" title="${esc(s.n)}">${esc(s.n)}</span><span class="prog" aria-hidden="true"><i style="width:${pct.toFixed(1)}%"></i></span><span class="prog-l"><span>${n} von ${tot}</span><span>${s.c.length} Karten</span></span></button>`;
+        return `<button type="button" class="tile${n ? ' has' : ''}" data-set="${esc(s.id)}">${s.sr ? `<span class="logo">${imgTag(logoImgs(cat.k, s), '', 'Logo ' + s.n, true)}</span>` : ''}<span class="top"><span class="code">${esc(code(s))}</span><span class="muted">${esc((s.d || '').slice(0,4))}</span></span><span class="t" title="${esc(s.n)}">${esc(s.n)}</span><span class="prog" aria-hidden="true"><i style="width:${pct.toFixed(1)}%"></i></span><span class="prog-l"><span>${n} von ${tot}</span><span>${s.c.length} Karten</span></span></button>`;
       }).join('')}</div></section>`).join('');
     }).catch(() => { box.innerHTML = '<p class="muted">Der Katalog konnte nicht geladen werden. Prüf deine Verbindung.</p>'; });
   }
   function renderSet(cat, s) {
     const own = ownedIn(cat.k, s.id), tot = s.o || s.c.length;
-    $('#sets').innerHTML = `<div class="sethead"><button class="btn" type="button" data-act="back">Zurück</button>${s.sr ? imgTag(logoImgs(cat.k, s.sr, s.id), '', 'Logo ' + s.n, false) : ''}<span class="code">${esc(code(s))}</span><h2>${esc(s.n)}</h2><span class="muted">${esc(s.s)} · ${dDE(s.d)}</span>
+    $('#sets').innerHTML = `<div class="sethead"><button class="btn" type="button" data-act="back">Zurück</button>${s.sr ? imgTag(logoImgs(cat.k, s), '', 'Logo ' + s.n, false) : ''}<span class="code">${esc(code(s))}</span><h2>${esc(s.n)}</h2><span class="muted">${esc(s.s)}${s.d ? ' · ' + dDE(s.d) : ''}</span>
       <span class="prog" aria-hidden="true"><i style="width:${Math.min(100, own.size / tot * 100).toFixed(1)}%"></i></span><span>${own.size} von ${tot} gesammelt</span></div>
-      <div class="rows sunken" id="setRows">${s.c.map((c, i) => resultRow(cat.k, s, c, i)).join('')}</div>`;
-    $('#setRows')._hits = s.c.map(c => ({s, c})); $('#setRows')._k = cat.k;
-  }
-
-  // ---------- Käufe ----------
-  function renderBuys() {
-    const rows = [...S.buys].sort((a,b) => String(b.date || '').localeCompare(String(a.date || '')));
-    const tot = rows.reduce((a,b) => a + (+b.price || 0), 0);
-    $('#buys').innerHTML = rows.length ? rows.map(b => `<div class="brow" data-bid="${esc(b.id)}" tabindex="0" aria-selected="${b.id === S.bsel}"><span>${dDE(b.date)}</span><span>${esc(b.name)}</span><span>${EUR.format(+b.price || 0)}</span></div>`).join('')
-      + `<div class="brow" style="cursor:default;font-weight:bold"><span></span><span>Summe</span><span>${EUR.format(tot)}</span></div>` : '<p class="muted">Noch keine Käufe eingetragen.</p>';
-    const b = S.buys.find(x => x.id === S.bsel);
-    $('#bLegend').textContent = b ? 'Kauf bearbeiten' : 'Kauf eintragen';
-    $('#bOk').textContent = b ? 'Speichern' : 'Eintragen'; $('#bDel').hidden = !b;
-  }
-  function fillBuyForm(b) {
-    $('#bName').value = b ? b.name : ''; $('#bDate').value = b ? (b.date || today()) : today();
-    $('#bPrice').value = b ? String((+b.price || 0).toFixed(2)).replace('.', ',') : ''; $('#bErr').textContent = '';
+      <div class="rows" id="setRows">${s.c.map((c, i) => resultRow(cat.k, s, c, i)).join('')}</div>`;
+    $('#setRows')._hits = s.c.map(c => ({s, c, k:cat.k}));
   }
 
   // ---------- Rendern ----------
@@ -656,12 +765,13 @@ legend{padding:0 3px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white
     if (S.sel && !S.cards.some(c => c.id === S.sel)) S.sel = null;
     renderStats();
     if (S.tab === 'cards') { renderColl(); renderDet(); renderCharts(); if ($('#q').value.trim() && document.activeElement !== $('#q')) runSearch(); }
+    else if (S.tab === 'port') renderPort();
     else if (S.tab === 'sets') renderSets();
-    else if (S.tab === 'buys') renderBuys();
   }
+  const TABS = ['cards','port','sets','acc'];
   function setTab(t) {
     S.tab = t;
-    ['cards','sets','buys','acc'].forEach(k => { const on = k === t; $('#t-' + k).setAttribute('aria-selected', on); $('#t-' + k).tabIndex = on ? 0 : -1; $('#p-' + k).hidden = !on; });
+    TABS.forEach(k => { const on = k === t; $('#t-' + k).setAttribute('aria-selected', on); $('#t-' + k).tabIndex = on ? 0 : -1; $('#p-' + k).hidden = !on; });
     render();
   }
 
@@ -671,7 +781,7 @@ legend{padding:0 3px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white
     S.loaded = false; render();
     loadCat('intl').catch(() => toast('Der Kartenkatalog konnte nicht geladen werden.'));
     const ok = await store.load(); S.loaded = ok;
-    if (S.cards.some(c => c.cat === 'asia')) loadCat('asia').catch(() => {});
+    for (const k of ['asia', 'op']) if (S.cards.some(c => c.cat === k)) loadCat(k).catch(() => {});
     render(); ensureSnap();
   }
   function showLogin() { $('#app').hidden = true; $('#login').hidden = false; $('#meta').textContent = ''; setTimeout(() => $('#lEmail').focus(), 0); }
@@ -733,7 +843,7 @@ legend{padding:0 3px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white
     const name = $('#mName').value.trim(), nr = $('#mNum').value.trim(), v = $('#mVal').value.trim() ? num($('#mVal').value) : null;
     if (!name) { $('#mErr').textContent = 'Bitte gib einen Namen ein.'; $('#mName').focus(); return; }
     if (v != null && (isNaN(v) || v < 0)) { $('#mErr').textContent = 'Der Wert muss eine Zahl sein, zum Beispiel 4,50.'; $('#mVal').focus(); return; }
-    const doc = {id:newId('c'), key:'man:' + newId('m'), manual:true, name, num:nr, lang:$('#lang').value, variant:'n', qty:1, buy:null, added:today(), hist: v != null ? [{d:today(), v:r2(v)}] : []};
+    const doc = {id:newId('c'), key:'man:' + newId('m'), manual:true, name, num:nr, lang:$('#lang').value, variant:'n', qty:1, p0: v != null ? r2(v) : null, added:today(), hist: v != null ? [{d:today(), v:r2(v)}] : []};
     closeDlg(); S.sel = doc.id; if (await store.put(doc, 'card')) toast(name + ' hinzugefügt.');
   });
   $('#dlgAsk').addEventListener('submit', e => { e.preventDefault(); const f = S.askFn; S.askFn = null; closeDlg(); f && f(); });
@@ -743,21 +853,26 @@ legend{padding:0 3px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white
   $('#lang').addEventListener('change', runSearch);
   $('#cq').addEventListener('input', e => { S.cq = e.target.value; renderColl(); });
   $('#sort').addEventListener('change', e => { S.sort = e.target.value; renderColl(); });
+  $('#pf').addEventListener('change', e => { S.pf = e.target.value; renderPort(); });
   $('#cat').addEventListener('change', e => { S.setsCat = e.target.value; S.openSet = null; renderSets(); });
   let sT = null; $('#sq').addEventListener('input', e => { clearTimeout(sT); sT = setTimeout(() => { S.sq = e.target.value; S.openSet = null; renderSets(); }, 150); });
   $('#mine').addEventListener('change', e => { S.mine = e.target.checked; renderSets(); });
+  function langFor(k) {
+    const cur = $('#lang').value;
+    if (k === 'op') return OP_LANGS.includes(cur) ? cur : 'Englisch';
+    return catOf(cur) === k ? cur : (k === 'asia' ? 'Japanisch' : 'Deutsch');
+  }
   document.addEventListener('click', e => {
     const tab = e.target.closest('[data-tab]'); if (tab) { setTab(tab.dataset.tab); return; }
     const add = e.target.closest('[data-add]');
     if (add) {
       const box = add.closest('#res, #setRows'), h = box && box._hits && box._hits[+add.dataset.add]; if (!h) return;
-      const k = box._k, cur = $('#lang').value;
-      const lang = catOf(cur) === k ? cur : (k === 'asia' ? 'Japanisch' : 'Deutsch');
-      add.disabled = true; addCard(k, h.s, h.c, add.dataset.v, lang).finally(() => { add.disabled = false; if (box.id === 'res') runSearch(); }); return;
+      add.disabled = true; addCard(h.k, h.s, h.c, add.dataset.v, langFor(h.k)).finally(() => { add.disabled = false; if (box.id === 'res') runSearch(); }); return;
     }
     const a = e.target.closest('[data-act]');
     if (a) { e.preventDefault(); if (a.dataset.act === 'manual') { $('#mName').value = ''; $('#mNum').value = /\d/.test($('#q').value) ? $('#q').value.trim() : ''; $('#mVal').value = ''; $('#mErr').textContent = ''; openDlg('dlgMan'); } if (a.dataset.act === 'back') { S.openSet = null; renderSets(); } return; }
     const st = e.target.closest('[data-set]'); if (st) { S.openSet = st.dataset.set; renderSets(); $('#p-sets').scrollIntoView({block:'start'}); return; }
+    const pk = e.target.closest('[data-pick]'); if (pk) { S.sel = pk.dataset.pick; setTab('cards'); $('#det').scrollIntoView({block:'start', behavior:'smooth'}); return; }
     const row = e.target.closest('.crow[data-id]'); if (row) { S.sel = row.dataset.id; renderColl(); renderDet(); renderCharts(); if (window.matchMedia('(max-width: 900px)').matches) $('#det').scrollIntoView({block:'start', behavior:'smooth'}); return; }
     const q = e.target.closest('[data-qty]');
     if (q) {
@@ -766,26 +881,14 @@ legend{padding:0 3px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white
       if (n >= 1) { store.put(Object.assign({}, c, {qty:n}), 'card'); return; }
       $('#askText').textContent = `"${c.name}" aus der Sammlung nehmen?`; S.askFn = () => store.del(c.id, 'card'); openDlg('dlgAsk'); return;
     }
-    const br = e.target.closest('.brow[data-bid]'); if (br) { S.bsel = S.bsel === br.dataset.bid ? null : br.dataset.bid; fillBuyForm(S.buys.find(b => b.id === S.bsel)); renderBuys(); return; }
   });
   document.addEventListener('keydown', e => {
     if (e.key !== 'Enter' && e.key !== ' ') return;
-    const row = e.target.closest && e.target.closest('.crow[data-id], .brow[data-bid]'); if (row) { e.preventDefault(); row.click(); }
+    const row = e.target.closest && e.target.closest('.crow[data-id]'); if (row) { e.preventDefault(); row.click(); }
   });
-  $('#bForm').addEventListener('submit', async e => {
-    e.preventDefault();
-    const name = $('#bName').value.trim(), p = num($('#bPrice').value);
-    if (!name) { $('#bErr').textContent = 'Bitte gib an, was du gekauft hast.'; $('#bName').focus(); return; }
-    if (isNaN(p) || p < 0) { $('#bErr').textContent = 'Bitte gib einen Preis ein, zum Beispiel 24,99.'; $('#bPrice').focus(); return; }
-    const old = S.buys.find(b => b.id === S.bsel);
-    const b = Object.assign({}, old || {id:newId('b')}, {name, date:$('#bDate').value || today(), price:r2(p)});
-    S.bsel = null; fillBuyForm(null);
-    if (await store.put(b, 'buy')) toast(old ? 'Kauf gespeichert.' : name + ' eingetragen.');
-  });
-  $('#bDel').addEventListener('click', () => { const b = S.buys.find(x => x.id === S.bsel); if (!b) return; S.bsel = null; fillBuyForm(null); store.del(b.id, 'buy'); toast('Kauf entfernt.'); });
   $$('.tabs button').forEach(b => b.addEventListener('keydown', e => {
-    const o = ['cards','sets','buys','acc'], i = o.indexOf(S.tab);
-    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); const n = o[(i + (e.key === 'ArrowRight' ? 1 : o.length - 1)) % o.length]; setTab(n); $('#t-' + n).focus(); }
+    const i = TABS.indexOf(S.tab);
+    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); const n = TABS[(i + (e.key === 'ArrowRight' ? 1 : TABS.length - 1)) % TABS.length]; setTab(n); $('#t-' + n).focus(); }
   }));
   let tT = null; function toast(m) { const t = $('#toast'); t.textContent = m; t.hidden = false; clearTimeout(tT); tT = setTimeout(() => { t.hidden = true; }, 3500); }
   let rT = null; window.addEventListener('resize', () => { clearTimeout(rT); rT = setTimeout(() => { if (S.tab === 'cards') renderCharts(); }, 120); });
@@ -797,7 +900,6 @@ legend{padding:0 3px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white
   window.addEventListener('appinstalled', () => { $('#installBtn').hidden = true; });
   if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => {});
 
-  fillBuyForm(null);
   boot();
 })();
 </script>

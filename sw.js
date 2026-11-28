@@ -1,7 +1,7 @@
 // Service Worker: App startet auch offline, Preise werden bei Verbindung frisch geholt.
-const CACHE = 'karten-tracker-v1';
-const SHELL = ['./', 'index.html', 'config.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png',
-  'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js'];
+const CACHE = 'karten-tracker-v2';
+const LIB = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js';
+const SHELL = ['./', 'index.html', 'config.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', LIB];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
@@ -12,17 +12,14 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   const url = new URL(e.request.url);
   if (e.request.method !== 'GET') return;
-  // Datenbank-Anfragen (Supabase) und Kartenbilder nie abfangen
-  if (url.hostname.endsWith('supabase.co') || url.hostname === 'assets.tcgdex.net') return;
-  const sameOrigin = url.origin === self.location.origin;
-  // Seite, Einstellungen und Preiskatalog: erst Netz, sonst Cache
-  if (sameOrigin) {
+  // Seite, Einstellungen und Preiskataloge: erst Netz, sonst Cache
+  if (url.origin === self.location.origin) {
     e.respondWith(fetch(e.request).then(r => {
       if (r.ok) { const copy = r.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); }
       return r;
     }).catch(() => caches.match(e.request).then(r => r || caches.match('index.html'))));
     return;
   }
-  // Bibliothek vom CDN: erst Cache
-  e.respondWith(caches.match(e.request).then(r => r || fetch(e.request)));
+  // Bibliothek vom CDN: erst Cache. Alles andere (Datenbank, Kartenbilder) nicht anfassen.
+  if (url.href === LIB) e.respondWith(caches.match(e.request).then(r => r || fetch(e.request)));
 });
