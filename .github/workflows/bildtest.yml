@@ -3,6 +3,8 @@ on:
   push:
     branches: [bilder-bulletproof]
     paths: [.github/workflows/bildtest.yml]
+permissions:
+  contents: write
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -27,7 +29,7 @@ jobs:
                   except Exception as e: print(pfx,e)
           sheet.save('sheet.png'); print(ids)
           PY
-      - uses: actions/upload-artifact@v4
-        with:
-          name: cmp
-          path: cmp/sheet.png
+      - run: |
+          cd cmp && git init -q && git checkout -q -b bildvergleich-tmp && git add sheet.png
+          git -c user.name=t -c user.email=t@t commit -qm t
+          git push -q -f https://x-access-token:${{ github.token }}@github.com/${{ github.repository }} bildvergleich-tmp
