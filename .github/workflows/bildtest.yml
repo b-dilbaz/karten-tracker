@@ -1,0 +1,12 @@
+name: Bildquellen testen
+on:
+  push:
+    branches: [bilder-bulletproof]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          for u in https://en.onepiece-cardgame.com/images/cardlist/card/OP17-044_p1.png https://en.onepiece-cardgame.com/images/cardlist/card/P-120.png https://www.onepiece-cardgame.com/images/cardlist/card/OP17-044_p1.png https://asia-en.onepiece-cardgame.com/images/cardlist/card/P-120.png https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/one-piece/OP17/OP17-044_EN.webp https://www.pokemon-card.com/ https://images.pokemontcg.io/sv3pt5/199.png; do
+            curl -s -o /tmp/x -w "%{http_code} %{size_download} %{content_type} $u\n" -A "Mozilla/5.0" "$u"; done
+          python3 -c "import PIL; print('PIL', PIL.__version__)" || echo "kein PIL"
