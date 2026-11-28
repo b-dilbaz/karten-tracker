@@ -11,6 +11,7 @@ zuerst dieses Bild. Die Liste der eigenen Bilder steht in catalog-op.json unter 
 import io
 import json
 import os
+import re
 import sys
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
@@ -30,9 +31,10 @@ def status(url, method="HEAD"):
         return 0, ""
 
 
-def has_extern(cid):
+def has_extern(cid, jp=False):
     pre = cid.split("-")[0]
-    for u in (LIM + pre + "/" + cid + "_EN.webp", LIM + pre + "/" + cid + "_JP.webp", OPTCG + cid + ".jpg"):
+    urls = [LIM + pre + "/" + cid + "_JP.webp"] if jp else [LIM + pre + "/" + cid + "_EN.webp", LIM + pre + "/" + cid + "_JP.webp", OPTCG + cid + ".jpg"]
+    for u in urls:
         code, ct = status(u)
         if code == 200 and ct.startswith("image"):
             return True
@@ -84,12 +86,15 @@ def main():
     extern = set(json.load(open(ext_file))) if os.path.exists(ext_file) else set()
     local = {f[:-5] for f in os.listdir(out_dir) if f.endswith(".webp")}
 
+    # Versionen nur aus Japan (japanischer Name) haben eine eigene Zählung, dort zählen nur japanische Bilder
+    jp_ids = {c[0] for s in cat["sets"] for c in s["c"] if re.search("[\u3040-\u30ff\u4e00-\u9fff]", c[1] or "")}
+    extern -= jp_ids  # früher auch mit englischem Bild akzeptiert, deshalb neu prüfen
     ids = sorted({c[0] for s in cat["sets"] for c in s["c"] if "_r" not in c[0]})
     todo = [i for i in ids if i not in local and i not in extern]
     print("One Piece Bilder:", len(ids), "Karten,", len(local), "eigene,", len(extern), "extern bekannt,", len(todo), "zu prüfen")
 
     with ThreadPoolExecutor(16) as ex:
-        ok = list(ex.map(has_extern, todo))
+        ok = list(ex.map(lambda i: has_extern(i, i in jp_ids), todo))
     missing = [i for i, o in zip(todo, ok) if not o]
     extern |= {i for i, o in zip(todo, ok) if o}
 

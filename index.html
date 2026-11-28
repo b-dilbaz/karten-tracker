@@ -363,14 +363,20 @@ legend{padding:0 4px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white
 
   // ---------- Bilder: mehrere Quellen, die nächste springt ein, wenn eine nichts liefert ----------
   const ASSET = 'https://assets.tcgdex.net/';
+  const JP_RE = /[\u3040-\u30ff\u4e00-\u9fff]/;
   const LIM = 'https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/';
   function cardImgs(k, s, lid, q, lang) {
     if (k === 'op') {
       // Reprints haben nirgends ein eigenes Bild, dann nimm das der normalen Karte
       const base = opBase(lid), pre = base.split('-')[0], ids = /_r\d+$/.test(lid) ? [base] : lid === base ? [lid] : [lid, base];
-      const ls = lang === 'Japanisch' ? ['JP', 'EN'] : ['EN', 'JP'], out = [];
-      const li = S.cat.op && S.cat.op.li;
-      ids.forEach(id => { if (li && li.has(id)) out.push('img/op/' + encodeURIComponent(id) + '.webp'); ls.forEach(l => out.push(LIM + 'one-piece/' + pre + '/' + id + '_' + l + '.webp')); out.push('https://optcgapi.com/media/static/Card_Images/' + id + '.jpg'); });
+      const out = [], li = S.cat.op && S.cat.op.li;
+      ids.forEach(id => {
+        // Versionen, die es nur in Japan gibt, haben dort eine eigene Zählung: dann nur japanische Bilder nehmen
+        const e = S.cat.op && S.cat.op.idx.get('op:' + pre + '/' + id), jp = e && JP_RE.test(e.c[1] || '');
+        if (li && li.has(id)) out.push('img/op/' + encodeURIComponent(id) + '.webp');
+        (jp ? ['JP'] : lang === 'Japanisch' ? ['JP', 'EN'] : ['EN', 'JP']).forEach(l => out.push(LIM + 'one-piece/' + pre + '/' + id + '_' + l + '.webp'));
+        if (!jp) out.push('https://optcgapi.com/media/static/Card_Images/' + id + '.jpg');
+      });
       return out;
     }
     if (!s) return [];
